@@ -1,0 +1,11 @@
+.mark {
+  flex: none;
+}
+
+.stitch {
+  stroke: var(--orange);
+}
+
+.needle {
+  stroke: var(--paper);
+}

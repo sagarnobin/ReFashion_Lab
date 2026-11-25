@@ -64,10 +64,22 @@ Backend tests:
 cd backend; poetry run pytest
 ```
 
+Frontend tests (Vitest):
+
+```powershell
+cd frontend; npm test
+```
+
 Frontend type-check and production build:
 
 ```powershell
 cd frontend; npm run build
+```
+
+After changing the backend API, regenerate the frontend types and commit the result:
+
+```powershell
+cd frontend; npm run api:types
 ```
 
 Tests always use a temporary SQLite database and a temporary photo folder, never Supabase.

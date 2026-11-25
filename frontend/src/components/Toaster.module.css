@@ -1,0 +1,105 @@
+.region {
+  position: fixed;
+  z-index: 50;
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: var(--shadow-float);
+}
+
+.message {
+  flex: 1;
+  padding: 6px 0;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Member: teal tint (Challenges.dc.html) */
+.member {
+  background: var(--teal-tint);
+  color: var(--ink);
+}
+
+.member .dot {
+  background: var(--teal);
+}
+
+/* Lab: ink with a glowing teal dot (LabQC.dc.html) */
+.lab {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab .dot {
+  background: var(--teal-glow);
+}
+
+/* Error: the sign-in error box colours */
+.error {
+  background: var(--orange-tint);
+  color: var(--ink);
+  border: 1px solid var(--orange);
+}
+
+.error .dot {
+  background: var(--orange);
+}
+
+.action,
+.close {
+  flex: none;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.action {
+  padding: 0 12px;
+  font: 600 15px var(--font-sans);
+  text-decoration: underline;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+@media (max-width: 560px) {
+  .region {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+}

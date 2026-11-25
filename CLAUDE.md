@@ -49,7 +49,8 @@ Run from the repo root in PowerShell. Backend uses Poetry; its venv lives in `ba
 - Backend dev: `cd backend; poetry run uvicorn app.main:app --reload --port 8000` (API docs at http://localhost:8000/docs)
 - Frontend setup: `cd frontend; npm install`
 - Frontend dev: `cd frontend; npm run dev` (http://localhost:5173)
-- Tests: `cd backend; poetry run pytest` — frontend type-check + build: `cd frontend; npm run build`
+- Tests: `cd backend; poetry run pytest` — frontend: `cd frontend; npm test` (Vitest) and `npm run build` (type-check + build)
+- API types: `cd frontend; npm run api:types` — rerun after any backend schema change and commit `openapi.json` + `src/api/schema.d.ts`. It runs openapi-typescript through a pinned `npx` (needs TypeScript 5; the app uses TypeScript 7), so it is not in package.json.
 - Add a backend package: `cd backend; poetry add <pkg>` (dev-only: `poetry add --group dev <pkg>`); never pip.
 - Seed / reset: `cd backend; poetry run python -m app.seed` (creates tables, wipes and reseeds; refuses a remote DB while JWT_SECRET / ADMIN_PASSWORD / SEED_MEMBER_PASSWORD are missing or default). In the app: `POST /api/lab/reset` (Lab only).
 - Tests always run on a temporary SQLite file (`tests/conftest.py`), never on Supabase.

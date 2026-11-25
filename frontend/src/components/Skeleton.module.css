@@ -1,0 +1,13 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.line {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--paper-sunk);
+  animation: rf-pulse 1.2s ease-in-out infinite;
+}
