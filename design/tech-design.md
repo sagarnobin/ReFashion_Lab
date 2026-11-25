@@ -25,13 +25,28 @@ In 48 hours we ship one working web app that turns the 15 v2 mockup screens ([Ap
 | Member | Sign-up form, or seeded personas (Noora P., Elias R., Aino L., Ville H., Mari S.) | Home: Give a garment | Give a garment (3 routes), guided steps, challenge board and claims, marketplace, cart and checkout, My profile (items, status, earnings, payouts) |
 | Lab (admin) | Created by the seed script from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`; no staff sign-up | Lab console: Overview | Overview, drop-off intake, quality check, challenge management, marketplace management, payouts, reset demo |
 
-**How it works:**
+### Authentication
 
-- One sign-in page with a Member / Lab staff toggle, so the two roles are obvious at a glance. The toggle is only a hint: the Lab staff tab sends \`as\_role: lab\`, and the server rejects any account whose role isn't lab ("This account isn't a Lab staff account"). `POST /api/auth/login` returns a signed JWT that carries `user_id` and `role`; the frontend routes by role.
-- Passwords are hashed with bcrypt. The token is kept in memory and `sessionStorage`, sent as `Authorization: Bearer`.
-- Every staff-only route uses one FastAPI dependency, `require_role("lab")`. A member token gets `403`, even if someone types a Lab URL. The frontend also hides Lab routes, but the server is what enforces it.
-- Members only read and change their own items, claims, orders and earnings: queries filter by the token's `user_id`.
-- We build this in FastAPI rather than Supabase Auth: one place for rules, and it works offline with SQLite at the booth.
+**Decision: email + password, one access token, no refresh token.** Simple enough to build in an hour, real enough to defend in jury Q&A. Built in FastAPI rather than Supabase Auth, so all rules live in one place and the app still works offline with SQLite.
+
+| Part | How |
+| --- | --- |
+| Users table | `users`: id, name, email (unique, lower-cased), password\_hash, role (`member` / `lab`), created\_at |
+| Passwords | bcrypt hash only; plain passwords are never stored or logged. Minimum 8 characters |
+| Sign-up | `POST /api/auth/register` {name, email, password} → always creates `member`; returns the token. Duplicate email → `409` |
+| Sign-in | `POST /api/auth/login` {email, password, as\_role} → wrong email or password → `401` "Email or password is wrong"; `as_role: lab` with a member account → `403` "This account isn't a Lab staff account" |
+| Token | JWT signed with `JWT_SECRET` (HS256). Payload: `sub` (user id), `role`, `exp`. Lifetime 12 hours; no refresh token: when it expires the user signs in again |
+| Sending it | `Authorization: Bearer <token>`; frontend keeps it in memory and `sessionStorage` (cleared when the tab closes or on Sign out) |
+| Who am I | `GET /api/auth/me` → id, name, role; the frontend calls it on load to restore the session |
+| Admin account | Created by the seed script from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; there is no way to create a Lab account through the API |
+
+### Role-based access
+
+1. **Every protected route** uses a `current_user` dependency: missing, invalid or expired token → `401`.
+2. **Staff routes** (`/api/lab/*`) add `require_role("lab")`: a member token → `403`. Applied once on the Lab router, so no Lab route can forget it.
+3. **Ownership:** member routes filter every query by the token's user id. Another member's item, claim, order or payout → `404` (we don't reveal that it exists).
+4. **Frontend:** route guards send a member who opens `/lab/*` back to Home, and a signed-out user to `/signin`. Any `401` from the API clears the token and opens sign-in. This is convenience only; the server is what enforces access.
+5. **Tests:** sign-up never creates a Lab user; a member gets `403` on every Lab route; a member gets `404` on another member's item; an expired token gets `401`.
 
 **Data:** all marketplace, challenge, sales and member data is synthetic but consistent. Every listing points to a real garment, maker and donor in the seed, and every sale has its split rows. **Reset** (staff only) restores that seed.
 
@@ -119,10 +134,12 @@ The AI touches only the scan, and optionally one note per step. Everything else 
 | 2 | Main fabric | One choice | Denim · Cotton jersey · Woven cotton · Flannel · Wool / knit · Corduroy · Linen · Synthetic · Not sure | Fabric fit; "Not sure" lets the scan decide |
 | 3 | What's wrong with it? | Several | Hole or tear · Stain · Faded · Doesn't fit · Out of style · Broken zip or button · Pilled or stretched · Nothing, just unused | Defects |
 | 4 | Where? (only after hole, tear or stain) | Several | Knees / lower legs · Seat · Sleeves / elbows · Collar / neck · Front / body · Hem / cuffs | Which parts are still usable |
-| 5 | Your setup (remembered per user) | 3 small choices | Sewing machine: yes / no · Skill: first time / some sewing / confident · Time: under 1 h / an afternoon / a weekend | Filters projects, swaps in hand-sewing steps |
+| 5 | Your setup (asked only after choosing Route A; remembered per user) | 3 small choices | Sewing machine: yes / no · Skill: first time / some sewing / confident · Time: under 1 h / an afternoon / a weekend | Filters projects, swaps in hand-sewing steps |
 | — | Anything else? | Optional text, 200 characters | Free text | Shown to the Lab; passed to the AI as context |
 
 Photos: one required, the whole garment laid flat; one optional close-up of the damage. On a phone the button opens the camera.
+
+**One upload for all three routes (decided 25 Nov).** Home asks the photo, garment type, fabric, what's wrong and where, size and a short note before the route is chosen. Route B uses them so the Lab knows what is arriving and can decide to make it or post a challenge. Route C pre-fills the challenge card from them. Route A adds the setup questions and the AI scan. The AI scan runs only in Route A for now, to save free-tier quota.
 
 ### Who decides what
 
@@ -311,17 +328,17 @@ The AI scan and the cross-screen state go in early, so whatever slips is polish 
 
 **Day 1 (Wed–Thu)**
 
-1. **M0 — Setup (1 h).** Approve this doc, create repo and structure, `CLAUDE.md`, API keys, Supabase project (DB + Storage bucket), empty deploy on Render to prove the pipeline.
-2. **M1 — Backend core (3 h).** Models, auth (sign-up, sign-in, JWT, `require_role`), consistent synthetic seed incl. the admin account, reset, split function with tests, member and Lab endpoints.
-3. **M2 — AI scan (3 h).** Rulebook tables and matching, Gemini provider with JSON schema, Groq fallback, cache, rule-only fallback, writer step with validator. Test with 5 real garment photos and pre-warm the cache.
-4. **M3 — Frontend shell (2 h).** Vite app, tokens, sign-in and sign-up, role-guarded routes, member and Lab app bars, API client, toast.
+1. **M0 — Setup (done 25 Nov, commit d4bb963).** Repo, Poetry FastAPI backend with health check, Vite React 18 frontend showing "Station online", tests passing.
+2. **M1a — Backend foundation (2 h).** Tables created on Supabase from the SQLModel models (tests on SQLite), authentication and role-based access as above, split function with tests, consistent synthetic seed incl. the admin account, staff-only reset.
+3. **M1b — Upload and routes B and C (2 h).** Photo to Supabase Storage + intake details, Route B drop-off code, Route C challenge, challenge board and claims, marketplace, checkout, My profile, Lab QC, challenge and marketplace management endpoints, cross-role tests.
+4. **M3 — Frontend shell (2 h).** Tokens, sign-in with the Member / Lab staff toggle, sign-up, route guards, member and Lab app bars, API client, toast. After login, route by the account's role from the server (`user.role` / `/api/auth/me`), not by the tab used. A reset response with `session_cleared: true` signs the user out.
 
 **Day 2 (Thu–Fri)**
 
-5. **M4 — Member flow (3 h).** Home with the 3 routes, scan and options, guided steps, drop-off code, post a challenge, challenge board, marketplace, cart and simulated checkout, My profile.
+5. **M4 — Member screens (3 h).** Home with upload and the 3 routes, drop-off code, post a challenge, challenge board, marketplace, cart and simulated checkout, My profile. Route A shows "Guided steps coming soon" until M2.
 6. **M5 — Lab console (3 h).** Overview with drop-off intake and reset, quality check with locked Approve, challenge management, marketplace management.
-7. **M6 — Deploy and harden (2 h).** Render blueprint, Supabase, env vars, cold-start screen, role-guard tests, phone layout check, offline booth run.
-8. **M7 — Rehearse (1 h).** Run the demo script (member → sign out → Lab → member) end to end 3 times, fix what breaks, freeze the code.
+7. **M2 — Route A: AI and guided steps (3 h, moved after the rulebook is agreed with the designer).** Setup questions, rulebook tables and matching, Gemini with JSON schema, Groq fallback, cache, rule-only fallback, writer step with validator, guided-steps screen.
+8. **M6 — Deploy and harden (2 h)** and **M7 — Rehearse (1 h).** Render blueprint, env vars, cold-start screen, phone layout, offline booth run; then the demo script end to end 3 times and code freeze.
 
 | Risk | Fallback |
 | --- | --- |

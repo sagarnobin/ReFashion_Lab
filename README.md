@@ -24,7 +24,7 @@ All commands run from the repo root in PowerShell.
    Copy-Item .env.example .env
    ```
 
-   Empty `DATABASE_URL` means local SQLite. Change `JWT_SECRET` and `ADMIN_PASSWORD`.
+   Empty `DATABASE_URL` means local SQLite; for Supabase use the **Session pooler** connection string. Set `JWT_SECRET` (32+ random characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SEED_MEMBER_PASSWORD` (8+ characters each).
 
 2. Backend dependencies (Poetry creates the venv in `backend/.venv`):
 
@@ -70,6 +70,18 @@ Frontend type-check and production build:
 cd frontend; npm run build
 ```
 
+Tests always use a temporary SQLite database, never Supabase.
+
 ## Seed and reset
 
-Added in milestone M1.
+Create the tables and load the synthetic demo data (this wipes the app's tables first):
+
+```powershell
+cd backend; poetry run python -m app.seed
+```
+
+It prints only the database host, never credentials. Against Supabase it refuses to run while `JWT_SECRET`, `ADMIN_PASSWORD` or `SEED_MEMBER_PASSWORD` is missing or still the default. On Postgres every table gets Row Level Security with no policies, so Supabase's Data API can't read them.
+
+Seeded accounts: the Lab admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and five members (`noora@example.com`, `elias@example.com`, `aino@example.com`, `ville@example.com`, `mari@example.com`) with `SEED_MEMBER_PASSWORD`.
+
+In the app, Lab staff can reset the demo with `POST /api/lab/reset`. It restores the same data and ends every open session.

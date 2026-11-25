@@ -51,5 +51,6 @@ Run from the repo root in PowerShell. Backend uses Poetry; its venv lives in `ba
 - Frontend dev: `cd frontend; npm run dev` (http://localhost:5173)
 - Tests: `cd backend; poetry run pytest` — frontend type-check + build: `cd frontend; npm run build`
 - Add a backend package: `cd backend; poetry add <pkg>` (dev-only: `poetry add --group dev <pkg>`); never pip.
-- Seed / reset: added in M1
+- Seed / reset: `cd backend; poetry run python -m app.seed` (creates tables, wipes and reseeds; refuses a remote DB while JWT_SECRET / ADMIN_PASSWORD / SEED_MEMBER_PASSWORD are missing or default). In the app: `POST /api/lab/reset` (Lab only).
+- Tests always run on a temporary SQLite file (`tests/conftest.py`), never on Supabase.
 - Config: both apps read the repo-root `.env` (copy from `.env.example`).
