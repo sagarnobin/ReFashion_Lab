@@ -21,6 +21,25 @@ LAB_ROUTES = [
 ]
 
 
+PUBLIC = ("/api/health", "/api/auth/login", "/api/auth/register", "/api/listings")
+MEMBER_ROUTES = [
+    (method.upper(), path)
+    for path, ops in app.openapi()["paths"].items()
+    if not path.startswith("/api/lab") and path not in PUBLIC
+    for method in sorted(ops)
+]
+
+
+def test_public_routes_are_only_these() -> None:
+    assert {p for _, p in MEMBER_ROUTES} | set(PUBLIC) | {p for _, p in LAB_ROUTES} == set(app.openapi()["paths"])
+    assert len(MEMBER_ROUTES) >= 14
+
+
+@pytest.mark.parametrize(("method", "path"), MEMBER_ROUTES)
+def test_signed_out_gets_401_on_every_member_route(client: TestClient, method: str, path: str) -> None:
+    assert client.request(method, _fill(path), json={}).status_code == 401
+
+
 def _fill(path: str) -> str:
     return path.replace("{", "").replace("}", "")  # any value: the guard runs before the handler
 

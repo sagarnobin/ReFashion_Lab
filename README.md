@@ -70,7 +70,11 @@ Frontend type-check and production build:
 cd frontend; npm run build
 ```
 
-Tests always use a temporary SQLite database, never Supabase.
+Tests always use a temporary SQLite database and a temporary photo folder, never Supabase.
+
+## Photos
+
+Garment photos go to a private Supabase Storage bucket (`garment-photos`, created on startup) when `SUPABASE_SERVICE_KEY` is set and the project URL is known: `SUPABASE_URL`, or derived from the Supabase pooler username in `DATABASE_URL`. Otherwise they're saved in `backend/uploads/` (gitignored), which is the offline booth mode. Reset deletes every uploaded photo. Either way the browser only ever gets short-lived signed links (1 hour), never a key.
 
 ## Seed and reset
 

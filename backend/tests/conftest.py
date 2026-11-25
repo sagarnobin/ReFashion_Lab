@@ -14,6 +14,9 @@ os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 40
 os.environ["ADMIN_EMAIL"] = "lab@test.example"
 os.environ["ADMIN_PASSWORD"] = "test-admin-pass"
 os.environ["SEED_MEMBER_PASSWORD"] = "test-member-pass"
+# Photos go to a temp folder, never to Supabase Storage.
+os.environ["SUPABASE_URL"] = ""
+os.environ["PHOTO_DIR"] = str(_TMP / "uploads")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -28,6 +31,7 @@ from app.main import app  # noqa: E402
 from app.seed.run import reset_and_seed  # noqa: E402
 
 assert engine.url.get_backend_name() == "sqlite", "tests must never touch a remote database"
+assert not get_settings().use_supabase_storage, "tests must never touch Supabase Storage"
 
 ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
@@ -76,5 +80,29 @@ def lab_token(login: Callable[..., str]) -> str:
     return login(ADMIN_EMAIL, ADMIN_PASSWORD, "lab")
 
 
+@pytest.fixture
+def elias_token(login: Callable[..., str]) -> str:
+    return login(ELIAS_EMAIL, MEMBER_PASSWORD)
+
+
+@pytest.fixture
+def aino_token(login: Callable[..., str]) -> str:
+    return login("aino@example.com", MEMBER_PASSWORD)
+
+
 def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00" + b"\x00" * 200
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 200
+
+
+def upload(client: TestClient, token: str, photo: bytes = JPEG, **fields: object):  # type: ignore[no-untyped-def]
+    data = {"type": "Jeans", "fabric": "Denim", "size": "32", "issues": ["Hole or tear"], "where": ["Knees / lower legs"], "note": "Hole at the left knee"} | fields
+    return client.post(
+        "/api/garments", headers=auth(token), data=data, files={"photo": ("jeans.jpg", photo, "image/jpeg")}
+    )
+
+
+QC_ALL = {"seams": True, "threads": True, "matches_guide": True, "clean_safe": True}

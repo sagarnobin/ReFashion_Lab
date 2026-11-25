@@ -8,6 +8,7 @@ from sqlmodel import Session
 from app.config import get_settings
 from app.db import create_db, engine, rls_status
 from app.seed.run import reset_and_seed
+from app.services.storage import clear_uploads, get_store
 
 
 def main() -> int:
@@ -27,6 +28,8 @@ def main() -> int:
     create_db()
     with Session(engine) as session:
         counts = reset_and_seed(session)
+    get_store().ensure_ready()
+    clear_uploads()
     for table, n in counts.items():
         print(f"  {table:<15} {n}")
 

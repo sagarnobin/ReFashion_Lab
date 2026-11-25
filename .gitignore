@@ -22,3 +22,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# local photo store (offline / booth)
+backend/uploads/

@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -25,6 +26,22 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     ai_notes: str = "on"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Photos: Supabase Storage when SUPABASE_URL is set, else this local folder (booth / offline).
+    photo_bucket: str = "garment-photos"
+    photo_dir: str = str(Path(__file__).resolve().parents[1] / "uploads")
+    photo_url_ttl_s: int = 3600
+
+    @property
+    def storage_url(self) -> str:
+        """SUPABASE_URL, or derived from the pooler username `postgres.<project-ref>` in DATABASE_URL."""
+        if self.supabase_url.strip():
+            return self.supabase_url.strip()
+        match = re.match(r"^[^:]+://postgres\.([a-z0-9]{20})[:@]", self.database_url.strip())
+        return f"https://{match.group(1)}.supabase.co" if match else ""
+
+    @property
+    def use_supabase_storage(self) -> bool:
+        return bool(self.storage_url and self.supabase_service_key.strip())
 
     @property
     def db_url(self) -> str:

@@ -53,6 +53,16 @@ def current_user(
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
+def _member_only(user: CurrentUser) -> User:
+    if user.role != Role.member:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This is for member accounts")
+    return user
+
+
+# Member screens: the Lab console never uses them, so staff tokens get 403 here.
+MemberUser = Annotated[User, Depends(_member_only)]
+
+
 def require_role(role: Role | str) -> Callable[[User], User]:
     def checker(user: CurrentUser) -> User:
         if user.role != role:
