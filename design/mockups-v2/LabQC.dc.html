@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quality check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-knit{background-color:#3FA796;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="lab" active="qc" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Quality check</h1>
+      <p style="margin: 0; font-size: 16px; color: #4E5360">Check each piece by hand, then mark it. Nothing reaches the marketplace until it is approved here.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <span style="display: flex; flex-direction: column; padding: 10px 16px; border-radius: 12px; background: #141821; color: #7FE0C4; min-width: 110px"><span style="font: 500 24px 'DM Mono', ui-monospace, monospace">{{ waiting }}</span><span style="font-size: 13px; color: #C8C3BA">Pending</span></span>
+      <span style="display: flex; flex-direction: column; padding: 10px 16px; border-radius: 12px; background: #FFFBF4; border: 1px solid #D8CDBB; min-width: 110px"><span style="font: 500 24px 'DM Mono', ui-monospace, monospace">{{ listed }}</span><span style="font-size: 13px; color: #4E5360">Approved today</span></span>
+      <span style="display: flex; flex-direction: column; padding: 10px 16px; border-radius: 12px; background: #FFFBF4; border: 1px solid #D8CDBB; min-width: 110px"><span style="font: 500 24px 'DM Mono', ui-monospace, monospace">{{ back }}</span><span style="font-size: 13px; color: #4E5360">Returned</span></span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-labelledby="queue-h" style="flex: 1 1 340px; max-width: 420px; min-width: 0; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; overflow: hidden">
+      <h2 id="queue-h" style="margin: 0; padding: 16px 18px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #D8CDBB">Queue</h2>
+      <ul style="margin: 0; padding: 6px; list-style: none; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="5">
+          <li><button type="button" onClick="{{ q.select }}" aria-current="{{ q.aria }}" style="width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 10px; border: none; background: {{ q.bg }}; color: #1F2430; font-family: 'DM Sans', sans-serif; cursor: pointer; min-height: 64px">
+            <span class="{{ q.sw }}" style="width: 44px; height: 44px; border-radius: 8px; flex: none"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ q.name }}</span><span style="font-size: 13px; color: #4E5360">{{ q.by }}, {{ q.when }}</span></span>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: {{ q.chipBg }}; color: {{ q.chipFg }}; white-space: nowrap">{{ q.statusLabel }}</span>
+          </button></li>
+        </sc-for>
+      </ul>
+    </section>
+
+    <section aria-labelledby="item-h" style="flex: 999 1 560px; min-width: 0; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div class="{{ sel.sw }}" style="width: 180px; height: 180px; border-radius: 14px; flex: none"></div>
+        <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <span style="font: 400 14px 'DM Mono', ui-monospace, monospace; color: #4E5360">{{ sel.id }} · {{ selStatus }}</span>
+          <h2 id="item-h" style="margin: 0; font-size: 26px; font-weight: 700">{{ sel.name }}</h2>
+          <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 15px">
+            <dt style="color: #4E5360">Made by</dt><dd style="margin: 0">{{ sel.by }}</dd>
+            <dt style="color: #4E5360">Route</dt><dd style="margin: 0">{{ sel.route }}</dd>
+            <dt style="color: #4E5360">Guide</dt><dd style="margin: 0">{{ sel.guide }}</dd>
+            <dt style="color: #4E5360">Price</dt><dd style="margin: 0">{{ sel.price }}</dd>
+          </dl>
+        </div>
+      </div>
+      <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="font-size: 16px; font-weight: 600; padding: 0; margin-bottom: 10px">Hand checks</legend>
+        <sc-for list="{{ checks }}" as="k" hint-placeholder-count="4">
+          <label style="display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: {{ k.bg }}; font-size: 15px; cursor: pointer"><input type="checkbox" checked="{{ k.on }}" onChange="{{ k.toggle }}" style="width: 20px; height: 20px; accent-color: #1D6B5C">{{ k.label }}</label>
+        </sc-for>
+      </fieldset>
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 16px; font-weight: 600">Feedback for the maker
+        <textarea rows="3" placeholder="What to fix and how. The maker sees this in My profile." style="padding: 12px; border-radius: 10px; border: 1px solid #C9BDA8; background: #FFFBF4; font: 400 15px/1.5 'DM Sans', sans-serif; color: #1F2430; resize: vertical"></textarea>
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; border-top: 1px dashed #C9BDA8; padding-top: 18px; align-items: center">
+        <sc-if value="{{ canApprove }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ approve }}" style="min-height: 48px; padding: 0 22px; border-radius: 10px; border: none; background: #3FA796; color: #1F2430; font: 600 16px 'DM Sans', sans-serif; cursor: pointer">Approve and list</button>
+        </sc-if>
+        <sc-if value="{{ cantApprove }}" hint-placeholder-val="{{ true }}">
+          <button type="button" disabled="" style="min-height: 48px; padding: 0 22px; border-radius: 10px; border: none; background: #D8CDBB; color: #4E5360; font: 600 16px 'DM Sans', sans-serif">Approve and list</button>
+        </sc-if>
+        <button type="button" onClick="{{ sendBack }}" style="min-height: 48px; padding: 0 20px; border-radius: 10px; border: 2px solid #E8743B; background: transparent; color: #1F2430; font: 600 16px 'DM Sans', sans-serif; cursor: pointer">Return with feedback</button>
+        <button type="button" onClick="{{ refine }}" style="min-height: 48px; padding: 0 20px; border-radius: 10px; border: 2px solid #2B4C7E; background: transparent; color: #2B4C7E; font: 600 16px 'DM Sans', sans-serif; cursor: pointer">Refine in the Lab</button>
+        <span style="font-size: 14px; color: #4E5360; flex: 1 1 200px">{{ hint }}</span>
+      </div>
+      <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background: #1F2430; color: #F4EFE6; border-radius: 12px; padding: 14px 18px; font-size: 15px; display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7FE0C4"></span>{{ toast }}</div>
+      </sc-if>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, status: ['waiting', 'waiting', 'waiting', 'waiting', 'waiting'], checks: [[true, true, false, true], [true, true, true, true], [false, false, false, false], [true, false, false, false], [false, false, false, false]], toast: '' };
+  }
+  setAt(arr, i, v) { var c = arr.slice(); c[i] = v; return c; }
+  renderVals() {
+    var self = this;
+    var items = [
+      { id: 'RF-0161', name: 'Jeans-leg tote', by: 'Noora P.', when: '2 h ago', route: 'Made it yourself', guide: 'Jeans-leg tote, hand-sewn', price: '€14', sw: 'sw-denim' },
+      { id: 'RF-0160', name: 'Scrunchie sets, 3 of them', by: 'Noora P.', when: '5 h ago', route: 'Challenge CH-022', guide: 'Fabric scrunchie', price: '€5 each', sw: 'sw-stripe' },
+      { id: 'RF-0158', name: 'Flannel cushion cover', by: 'Elias R.', when: 'yesterday', route: 'Challenge CH-031', guide: 'Envelope cushion cover', price: '€11', sw: 'sw-plaid' },
+      { id: 'RF-0155', name: 'Sweater-sleeve mittens', by: 'the Lab', when: 'today', route: 'Made by the Lab', guide: 'Sleeve mittens', price: '€12', sw: 'sw-knit' },
+      { id: 'RF-0153', name: 'Denim work apron', by: 'Aino L.', when: '2 days ago', route: 'Made it yourself', guide: 'Jacket apron', price: '€19', sw: 'sw-denim' }
+    ];
+    var st = this.state;
+    var labels = { waiting: 'Pending', listed: 'Approved', back: 'Returned', refine: 'In the Lab' };
+    var chip = { waiting: ['#E9E1D3', '#1F2430'], listed: ['#3FA796', '#1F2430'], back: ['#E8743B', '#1F2430'], refine: ['#2B4C7E', '#F4EFE6'] };
+    var queue = items.map(function (it, n) {
+      var s = st.status[n];
+      return Object.assign({}, it, { statusLabel: labels[s], chipBg: chip[s][0], chipFg: chip[s][1], bg: n === st.sel ? '#E9E1D3' : 'transparent', aria: n === st.sel ? 'true' : 'false', select: function () { self.setState({ sel: n, toast: '' }); } });
+    });
+    var i = st.sel;
+    var sel = items[i];
+    var ck = st.checks[i];
+    var checks = ['Seams are secure and even', 'No loose threads or raw edges', 'Matches the guide and the listing photo', 'Clean, pressed and safe to use'].map(function (l, n) {
+      return { label: l, on: ck[n], bg: ck[n] ? '#E4F3EE' : '#F4EFE6', toggle: function () { self.setState({ checks: self.setAt(st.checks, i, self.setAt(ck, n, !ck[n])) }); } };
+    });
+    var allOk = ck.every(function (x) { return x; });
+    var left = ck.filter(function (x) { return !x; }).length;
+    var decide = function (s, msg) {
+      var next = st.status.indexOf('waiting', i + 1);
+      if (next < 0) next = i;
+      self.setState({ status: self.setAt(st.status, i, s), toast: msg, sel: next });
+    };
+    var count = function (s) { return st.status.filter(function (x) { return x === s; }).length; };
+    return {
+      queue: queue, sel: sel, checks: checks, selStatus: labels[st.status[i]],
+      canApprove: allOk, cantApprove: !allOk,
+      hint: allOk ? 'All checks done.' : left + (left === 1 ? ' check' : ' checks') + ' left before you can approve.',
+      approve: function () { decide('listed', sel.id + ' approved. It is now in the marketplace and ' + sel.by + ' sees "Listed".'); },
+      sendBack: function () { decide('back', sel.id + ' returned. ' + sel.by + ' sees your feedback in My profile.'); },
+      refine: function () { decide('refine', sel.id + ' moved to the Lab bench for refining.'); },
+      waiting: count('waiting'), listed: count('listed') + 3, back: count('back') + 1,
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

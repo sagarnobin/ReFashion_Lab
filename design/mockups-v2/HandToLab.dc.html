@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hand it to the Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.scan{background-image:repeating-linear-gradient(0deg,rgba(127,224,196,.05) 0 1px,transparent 1px 4px)}
+.qr{background-color:#F4EFE6;background-image:linear-gradient(90deg,#141821 50%,transparent 50%),linear-gradient(#141821 50%,transparent 50%);background-size:14px 14px,22px 22px;background-blend-mode:difference}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="give" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <nav aria-label="Breadcrumb" style="font-size: 14px; color: #4E5360"><a href="Home.dc.html">Give a garment</a> / Route B: Hand it to the Lab</nav>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Bring your flannel shirt to the station</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E5360; max-width: 64ch">Show this code at the drop-off point. The Lab decides whether to remake it in-house or post it as a challenge. You earn 10% of the sale as the donor.</p>
+  </div>
+
+  <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+    <div class="scan" style="flex: 1 1 420px; min-width: 0; background: #141821; color: #F4EFE6; border-radius: 20px; padding: 28px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 220px">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font: 500 13px 'DM Mono', ui-monospace, monospace; color: #7FE0C4"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #7FE0C4; box-shadow: 0 0 8px #7FE0C4"></span>DROP-OFF CODE</span>
+        <span style="font: 500 52px 'DM Mono', ui-monospace, monospace; letter-spacing: .06em; color: #F4EFE6">4K7Q</span>
+        <span style="font: 400 14px 'DM Mono', ui-monospace, monospace; color: #8A93A6">item RF-0159 · flannel shirt · valid 7 days</span>
+      </div>
+      <div class="qr" role="img" aria-label="QR code for drop-off 4K7Q" style="width: 150px; height: 150px; border-radius: 10px; border: 10px solid #F4EFE6; box-sizing: border-box; flex: none"></div>
+    </div>
+
+    <div style="flex: 1 1 320px; min-width: 0; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 20px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">Where to drop it</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 15px">
+        <dt style="color: #4E5360">Station</dt><dd style="margin: 0">ReFashion Lab Station 01, [STATION ADDRESS]</dd>
+        <dt style="color: #4E5360">Open</dt><dd style="margin: 0">[OPENING HOURS]</dd>
+        <dt style="color: #4E5360">Bring</dt><dd style="margin: 0">The garment, washed if you can</dd>
+      </dl>
+      <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px">
+        <button type="button" onClick="{{ drop }}" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: none; background: #2B4C7E; color: #F4EFE6; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">{{ dropLabel }}</button>
+        <a href="Home.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; font-weight: 600; font-size: 15px">Change route</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="next-h" style="display: flex; flex-direction: column; gap: 16px">
+    <h2 id="next-h" style="margin: 0; font-size: 24px; font-weight: 700">What happens next</h2>
+    <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+      <sc-for list="{{ stages }}" as="s" hint-placeholder-count="5">
+        <li style="display: flex; flex-direction: column; gap: 8px; border-top: 3px {{ s.line }} {{ s.color }}; padding-top: 14px">
+          <span style="display: inline-flex; align-items: center; gap: 8px; font: 500 13px 'DM Mono', ui-monospace, monospace; color: {{ s.labelColor }}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{ s.color }}"></span>{{ s.state }}</span>
+          <strong style="font-size: 17px">{{ s.title }}</strong>
+          <span style="font-size: 14px; line-height: 1.5; color: #4E5360">{{ s.text }}</span>
+        </li>
+      </sc-for>
+    </ol>
+    <p style="margin: 0; font-size: 15px; color: #4E5360">You can follow every stage in <a href="Profile.dc.html" style="font-weight: 600">My profile</a>.</p>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1050}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dropped: false }; }
+  renderVals() {
+    var self = this;
+    var at = this.state.dropped ? 1 : 0;
+    var data = [
+      ['Code issued', 'You picked this route and got a drop-off code.'],
+      ['Dropped off', 'The Lab desk scans your code and takes the garment in.'],
+      ['Lab decides', 'Remade in the Lab, or posted as a challenge for a maker.'],
+      ['Quality check', 'The finished piece is checked before it is listed.'],
+      ['In the marketplace', 'When it sells, your 10% donor share lands in My profile.']
+    ];
+    var stages = data.map(function (d, n) {
+      var done = n <= at; var now = n === at + 1;
+      return { title: d[0], text: d[1], state: done ? 'DONE' : (now ? 'NEXT' : 'LATER'), color: done ? '#3FA796' : (now ? '#E8743B' : '#C9BDA8'), labelColor: done ? '#1D6B5C' : '#4E5360', line: done ? 'solid' : 'dashed' };
+    });
+    return {
+      stages: stages,
+      dropLabel: this.state.dropped ? 'Dropped off · undo' : 'Mark as dropped off (demo)',
+      drop: function () { self.setState({ dropped: !self.state.dropped }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-25T16:40:00Z"},
+  "title": "ReFashion Lab — App Mockups v2",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 300, "w": 1280, "h": 900, "title": "Sign in (Member / Lab staff toggle) / create account", "expand": "fill", "is_interactive": true},
+    "Home.dc.html": {"x": 1360, "y": 300, "w": 1280, "h": 1500, "title": "Home: give a garment + 3 routes", "expand": "fill", "is_interactive": true},
+    "Scan.dc.html": {"x": 2720, "y": 300, "w": 1280, "h": 1250, "title": "Route A: scan + project options", "expand": "fill", "is_interactive": true},
+    "Guide.dc.html": {"x": 4080, "y": 300, "w": 1280, "h": 1100, "title": "Route A: guided steps", "expand": "fill", "is_interactive": true},
+    "HandToLab.dc.html": {"x": 0, "y": 2300, "w": 1280, "h": 1050, "title": "Route B: hand it to the Lab", "expand": "fill", "is_interactive": true},
+    "PostChallenge.dc.html": {"x": 1360, "y": 2300, "w": 1280, "h": 1150, "title": "Route C: post as a challenge", "expand": "fill", "is_interactive": true},
+    "Challenges.dc.html": {"x": 2720, "y": 2300, "w": 1280, "h": 1250, "title": "Challenge board", "expand": "fill", "is_interactive": true},
+    "Market.dc.html": {"x": 4080, "y": 2300, "w": 1280, "h": 1300, "title": "Marketplace", "expand": "fill", "is_interactive": true},
+    "Profile.dc.html": {"x": 0, "y": 4100, "w": 1280, "h": 1400, "title": "My profile: items, status, earnings", "expand": "fill", "is_interactive": true},
+    "LabOverview.dc.html": {"x": 1360, "y": 4100, "w": 1280, "h": 1350, "title": "Lab console: overview", "expand": "fill", "is_interactive": true},
+    "LabQC.dc.html": {"x": 2720, "y": 4100, "w": 1280, "h": 1200, "title": "Lab console: quality check", "expand": "fill", "is_interactive": true},
+    "AppBar.dc.html": {"x": 4080, "y": 4100, "w": 1280, "h": 72, "title": "App bar component (member / lab)"},
+    "Checkout.dc.html": {"x": 5440, "y": 2300, "w": 1280, "h": 1000, "title": "Cart and checkout (simulated payment)", "expand": "fill", "is_interactive": true},
+    "LabChallenges.dc.html": {"x": 5440, "y": 4100, "w": 1280, "h": 1250, "title": "Lab console: challenges", "expand": "fill", "is_interactive": true},
+    "LabMarket.dc.html": {"x": 6800, "y": 4100, "w": 1280, "h": 1300, "title": "Lab console: marketplace", "expand": "fill", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "Home.dc.html", "Scan.dc.html", "Guide.dc.html", "HandToLab.dc.html", "PostChallenge.dc.html", "Challenges.dc.html", "Market.dc.html", "Profile.dc.html", "LabOverview.dc.html", "LabQC.dc.html", "AppBar.dc.html", "LabChallenges.dc.html", "LabMarket.dc.html", "Checkout.dc.html"],
+  "notes": {
+    "row1": {"x": 0, "y": 0, "text": "Sign in, give a garment, make it yourself", "kind": "title1", "maxW": 5360},
+    "row2": {"x": 0, "y": 2000, "text": "The other two routes, then community and shop", "kind": "title1", "maxW": 6720},
+    "changes": {"x": 5440, "y": 300, "w": 560, "fill": "orange", "size": "m", "text": "Changes in v2 (25 Nov)\n\n1. Sign-in page has a Member / Lab staff toggle for clarity. Anyone can create a member account; the Lab staff tab only accepts the seeded admin account (credentials in README, not on screen) and rejects member accounts. Buyer and maker merged into one Member account. Demo-account buttons removed. In this mockup, an email starting with \"lab\" stands for the admin account.\n2. Home leads with Give a garment + the 3 routes. Nav order: Give a garment, Challenges, Marketplace.\n3. Route screens: A scan + options + guided steps (still picture with text on top), B drop-off code, C post a challenge.\n4. Earnings moved into My profile, with item status (Making, In check, Returned with feedback, Listed, Sold).\n5. Lab console (staff only): Overview, Quality check, Challenges (take into Lab, withdraw, extend, new), Marketplace (hide, remove, add Lab-made product). Reset demo is staff-only.\n6. Cart and checkout: Add to cart, Checkout, Pay now opens a simulated payment (no gateway), then order confirmed."},
+    "row3": {"x": 0, "y": 3800, "text": "My profile and the Lab console (staff only)", "kind": "title1", "maxW": 8080}
+  },
+  "designSystems": []
+}

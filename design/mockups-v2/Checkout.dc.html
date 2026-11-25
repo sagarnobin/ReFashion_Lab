@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cart and checkout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+.scan{background-image:repeating-linear-gradient(0deg,rgba(127,224,196,.05) 0 1px,transparent 1px 4px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif; position: relative">
+<dc-import name="AppBar" variant="member" active="cart" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+  <sc-if value="{{ shopping }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <nav aria-label="Breadcrumb" style="font-size: 14px; color: #4E5360"><a href="Market.dc.html">Marketplace</a> / Cart and checkout</nav>
+    <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Your cart</h1>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section aria-label="Items" style="flex: 999 1 560px; min-width: 0; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+        <div style="display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 12px">
+          <span class="{{ l.sw }}" style="width: 64px; height: 64px; border-radius: 10px; flex: none"></span>
+          <span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><strong style="font-size: 16px">{{ l.name }}</strong><span style="font-size: 14px; color: #4E5360">{{ l.id }} · {{ l.by }}</span></span>
+          <span style="font-size: 17px; font-weight: 700">€{{ l.price }}</span>
+          <button type="button" onClick="{{ l.remove }}" aria-label="Remove {{ l.name }}" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 500 14px 'DM Sans', sans-serif; cursor: pointer">Remove</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 24px; font-size: 16px; color: #4E5360">Your cart is empty. <a href="Market.dc.html" style="font-weight: 600">Back to the marketplace</a></p>
+      </sc-if>
+    </section>
+
+    <aside aria-labelledby="sum-h" style="flex: 1 1 320px; min-width: 0; max-width: 400px; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <h2 id="sum-h" style="margin: 0; font-size: 20px; font-weight: 700">Checkout</h2>
+      <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px">How you get it</legend>
+        <sc-for list="{{ ship }}" as="s" hint-placeholder-count="2">
+          <label style="display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{ s.bg }}; font-size: 15px; cursor: pointer"><input type="radio" name="ship" checked="{{ s.on }}" onChange="{{ s.pick }}" style="width: 18px; height: 18px; accent-color: #1F2430">{{ s.label }}<span style="margin-left: auto; color: #4E5360">{{ s.cost }}</span></label>
+        </sc-for>
+      </fieldset>
+      <dl style="margin: 0; display: grid; grid-template-columns: 1fr max-content; gap: 8px; font-size: 15px; border-top: 1px dashed #C9BDA8; padding-top: 14px">
+        <dt style="color: #4E5360">Items ({{ count }})</dt><dd style="margin: 0">€{{ sub }}</dd>
+        <dt style="color: #4E5360">Delivery</dt><dd style="margin: 0">€{{ deliv }}</dd>
+        <dt style="font-weight: 700; font-size: 17px">Total</dt><dd style="margin: 0; font-weight: 700; font-size: 17px">€{{ total }}</dd>
+      </dl>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4E5360">Each sale is shared between the maker, the donor of the garment and the Lab.</p>
+      <sc-if value="{{ canPay }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ pay }}" style="min-height: 52px; border-radius: 10px; border: none; background: #E8743B; color: #1F2430; font: 600 17px 'DM Sans', sans-serif; cursor: pointer">Pay now · €{{ total }}</button>
+      </sc-if>
+    </aside>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+  <section class="scan" style="background: #141821; color: #F4EFE6; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+    <span style="display: inline-flex; align-items: center; gap: 8px; font: 500 14px 'DM Mono', ui-monospace, monospace; color: #7FE0C4"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #7FE0C4; box-shadow: 0 0 8px #7FE0C4"></span>ORDER OR-2041 · PAID</span>
+    <h1 style="margin: 0; font-size: 32px; font-weight: 700">Thank you, Noora.</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #C8C3BA; max-width: 60ch">{{ doneText }} The makers and donors of these pieces have just earned their share.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <a href="Market.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 10px; background: #E8743B; color: #1F2430; font-weight: 600; text-decoration: none">Keep browsing</a>
+      <a href="Home.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 1px solid #8A93A6; color: #F4EFE6; font-weight: 600; text-decoration: none">Give a garment</a>
+      <button type="button" onClick="{{ restart }}" style="min-height: 48px; padding: 0 16px; border: none; background: transparent; color: #C8C3BA; font: 500 15px 'DM Sans', sans-serif; cursor: pointer">Replay checkout</button>
+    </div>
+  </section>
+  </sc-if>
+</main>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(31,36,48,.6); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 20">
+    <div role="dialog" aria-modal="true" aria-labelledby="pay-h" style="width: 100%; max-width: 440px; background: #FFFBF4; border-radius: 16px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(31,36,48,.35)">
+      <span style="align-self: flex-start; font: 500 12px 'DM Mono', ui-monospace, monospace; padding: 4px 8px; border-radius: 4px; background: #E9E1D3">DEMO MODE</span>
+      <h2 id="pay-h" style="margin: 0; font-size: 24px; font-weight: 700">Paid €{{ total }}</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4E5360">Payment is simulated. No payment gateway is connected in this prototype, and no card is charged. The order and the revenue split are recorded as if it were paid.</p>
+      <button type="button" onClick="{{ confirm }}" style="min-height: 48px; border-radius: 10px; border: none; background: #1F2430; color: #F4EFE6; font: 600 16px 'DM Sans', sans-serif; cursor: pointer">See my order</button>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { removed: [], ship: 'pickup', phase: 'cart' }; }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var items = [
+      { id: 'RF-0161', name: 'Jeans-leg tote', by: 'Made by Noora P.', price: 14, sw: 'sw-denim' },
+      { id: 'RF-0138', name: 'Flannel cushion cover', by: 'Made by Elias R.', price: 11, sw: 'sw-plaid' },
+      { id: 'RF-0129', name: 'Scrunchie set of three', by: 'Made by the Lab', price: 5, sw: 'sw-stripe' }
+    ];
+    var lines = items.filter(function (x) { return st.removed.indexOf(x.id) < 0; }).map(function (x) {
+      return Object.assign({}, x, { price: x.price.toFixed(2), remove: function () { self.setState({ removed: st.removed.concat([x.id]) }); } });
+    });
+    var sub = items.filter(function (x) { return st.removed.indexOf(x.id) < 0; }).reduce(function (a, x) { return a + x.price; }, 0);
+    var deliv = st.ship === 'post' && sub > 0 ? 4.9 : 0;
+    var ship = [['pickup', 'Pick up at the station', 'Free'], ['post', 'Home delivery', '€4.90']].map(function (s) {
+      var on = st.ship === s[0];
+      return { label: s[1], cost: s[2], on: on, bg: on ? '#E9E1D3' : '#F4EFE6', pick: function () { self.setState({ ship: s[0] }); } };
+    });
+    return {
+      lines: lines, empty: lines.length === 0, count: lines.length, ship: ship,
+      sub: sub.toFixed(2), deliv: deliv.toFixed(2), total: (sub + deliv).toFixed(2),
+      canPay: lines.length > 0,
+      shopping: st.phase !== 'done', done: st.phase === 'done', modal: st.phase === 'paid',
+      doneText: st.ship === 'pickup' ? 'Your pieces are waiting at the station; show order OR-2041 at the desk.' : 'Your pieces are on their way.',
+      pay: function () { self.setState({ phase: 'paid' }); },
+      confirm: function () { self.setState({ phase: 'done' }); },
+      restart: function () { self.setState({ phase: 'cart', removed: [] }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

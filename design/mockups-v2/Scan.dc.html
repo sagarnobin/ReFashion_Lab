@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan and project options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.scan{background-image:repeating-linear-gradient(0deg,rgba(127,224,196,.05) 0 1px,transparent 1px 4px)}
+@keyframes blink{50%{opacity:0}}
+.cursor{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="give" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+  <nav aria-label="Breadcrumb" style="font-size: 14px; color: #4E5360"><a href="Home.dc.html">Give a garment</a> / Route A: Make it yourself</nav>
+
+  <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+    <div style="flex: 1 1 300px; min-width: 0; max-width: 380px; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 18px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div class="sw-denim" style="height: 190px; border-radius: 12px; position: relative"><span style="position: absolute; left: 10px; bottom: 10px; background: rgba(31,36,48,.85); color: #F4EFE6; font: 500 12px 'DM Mono', ui-monospace, monospace; padding: 3px 8px; border-radius: 4px">RF-0157</span></div>
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700">Your jeans</h1>
+      <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 15px">
+        <dt style="color: #4E5360">You said</dt><dd style="margin: 0">Jeans, hole or tear</dd>
+        <dt style="color: #4E5360">Your setup</dt><dd style="margin: 0">No machine, some sewing, an afternoon</dd>
+      </dl>
+      <a href="Home.dc.html" style="font-size: 14px; font-weight: 600">Change details</a>
+    </div>
+
+    <div class="scan" role="status" aria-label="Station scan result" style="flex: 999 1 520px; min-width: 0; background: #141821; color: #7FE0C4; border-radius: 18px; padding: 24px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-family: 'DM Mono', ui-monospace, monospace">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #F4EFE6"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #7FE0C4; box-shadow: 0 0 8px #7FE0C4"></span>STATION SCAN</span>
+        <button type="button" onClick="{{ rescan }}" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #3A4357; background: transparent; color: #F4EFE6; font: 500 13px 'DM Mono', ui-monospace, monospace; cursor: pointer">Scan again</button>
+      </div>
+      <div style="display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 15px; line-height: 1.5">
+        <span style="color: #8A93A6">garment</span><span>jeans · denim (heavy, frays)</span>
+        <span style="color: #8A93A6">colour</span><span>mid blue · faded at thighs</span>
+        <span style="color: #8A93A6">damage</span><span>major tear · left knee <span style="color: #8A93A6">(matches your answer)</span></span>
+        <span style="color: #8A93A6">usable</span><span>upper legs · back pockets · waistband</span>
+        <span style="color: #8A93A6">area</span><span>large</span>
+        <span style="color: #8A93A6">approach</span><span style="color: #F4EFE6; font-weight: 500">REPURPOSE <span style="color: #8A93A6; font-weight: 400">· major damage, large area</span></span>
+      </div>
+      <div style="border-top: 1px dashed #2E3648; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #8A93A6">
+        <span>source: {{ source }}</span><span>rulebook v1</span><span>3 projects match<span class="cursor" aria-hidden="true">_</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="opt-h" style="display: flex; flex-direction: column; gap: 16px">
+    <h2 id="opt-h" style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.015em">Pick what to make</h2>
+    <div role="radiogroup" aria-label="Project options" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+      <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+        <button type="button" role="radio" aria-checked="{{ o.checked }}" onClick="{{ o.pick }}" style="text-align: left; display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 16px; border: {{ o.border }}; background: #FFFBF4; color: #1F2430; font-family: 'DM Sans', sans-serif; cursor: pointer">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
+            <span style="font: 500 13px 'DM Mono', ui-monospace, monospace; color: #4E5360">{{ o.tag }}</span>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: {{ o.labelBg }}; color: {{ o.labelFg }}">{{ o.label }}</span>
+          </span>
+          <strong style="font-size: 20px; line-height: 1.25">{{ o.name }}</strong>
+          <span style="font-size: 14px; line-height: 1.5; color: #4E5360">{{ o.why }}</span>
+          <span style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E9E1D3">{{ o.c1 }}</span>
+            <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E9E1D3">{{ o.c2 }}</span>
+            <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E9E1D3">{{ o.c3 }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="background: #1F2430; color: #F4EFE6; border-radius: 16px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center">
+    <span style="flex: 1 1 320px; font-size: 16px; line-height: 1.5">Selected: <strong>{{ picked }}</strong>. 7 steps with pictures. You can stop and come back any time.</span>
+    <a href="HandToLab.dc.html" style="color: #C8C3BA; font-size: 15px">Rather hand it to the Lab</a>
+    <a href="Guide.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; background: #E8743B; color: #1F2430; font-weight: 600; font-size: 16px; text-decoration: none">Start guided steps</a>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 0, scans: 0 }; }
+  renderVals() {
+    var self = this;
+    var data = [
+      { tag: 'OPTION 1', name: 'Jeans-leg tote, hand-sewn', label: 'Lab-verified', why: 'Uses both upper legs above the tear. Strong denim makes a sturdy bag.', c1: 'No machine', c2: 'About 2 h', c3: 'Beginner' },
+      { tag: 'OPTION 2', name: 'Jeans-leg tote, no-sew knotted', label: 'Lab-verified', why: 'Same bag, closed with knotted fringe instead of a seam. Fastest option.', c1: 'No sewing', c2: 'About 45 min', c3: 'Beginner' },
+      { tag: 'OPTION 3', name: 'Back-pocket organiser', label: 'Adapted by AI', why: 'Keeps both back pockets intact as wall pockets. Closest match, notes adapted to your jeans.', c1: 'Hand sewing', c2: 'About 1.5 h', c3: 'Some sewing' }
+    ];
+    var options = data.map(function (o, i) {
+      var on = self.state.pick === i;
+      var ai = o.label !== 'Lab-verified';
+      return Object.assign({}, o, {
+        checked: on ? 'true' : 'false',
+        border: on ? '3px solid #E8743B' : '1px solid #D8CDBB',
+        labelBg: ai ? '#E9E1D3' : '#3FA796', labelFg: '#1F2430',
+        pick: function () { self.setState({ pick: i }); }
+      });
+    });
+    return {
+      options: options,
+      picked: data[this.state.pick].name,
+      source: this.state.scans % 2 === 0 ? 'gemini-flash · 1.4 s' : 'cache · 0.1 s',
+      rescan: function () { self.setState({ scans: self.state.scans + 1 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

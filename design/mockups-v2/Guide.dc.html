@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guided steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.board{background-color:#FFFBF4;background-image:linear-gradient(rgba(43,76,126,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(43,76,126,.07) 1px,transparent 1px);background-size:24px 24px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="give" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <nav aria-label="Breadcrumb" style="font-size: 14px; color: #4E5360"><a href="Scan.dc.html">Scan and options</a> / Guided steps</nav>
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Jeans-leg tote, hand-sewn</h1>
+    </div>
+    <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; background: #3FA796">Lab-verified · rulebook v1</span>
+  </div>
+  <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{ segs }}" as="s" hint-placeholder-count="7"><div style="height: 8px; border-radius: 4px; background: {{ s.bg }}"></div></sc-for>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <ol style="flex: 1 1 240px; max-width: 300px; min-width: 0; margin: 0; padding: 8px; list-style: none; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ list }}" as="l" hint-placeholder-count="7">
+        <li><button type="button" onClick="{{ l.go }}" aria-current="{{ l.cur }}" style="width: 100%; display: flex; gap: 10px; align-items: center; min-height: 46px; padding: 0 10px; border: none; border-radius: 10px; background: {{ l.bg }}; color: #1F2430; font: {{ l.font }}; text-align: left; cursor: pointer"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 500 12px 'DM Mono', ui-monospace, monospace; background: {{ l.dotBg }}; color: {{ l.dotFg }}">{{ l.mark }}</span>{{ l.title }}</button></li>
+      </sc-for>
+    </ol>
+
+    <sc-if value="{{ working }}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="step-h" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <figure class="board" style="margin: 0; position: relative; height: 340px; border-radius: 18px; border: 1px solid #D8CDBB; overflow: hidden">
+        <sc-if value="{{ isCut }}" hint-placeholder-val="{{ true }}">
+          <svg viewBox="0 0 640 340" width="100%" height="100%" role="img" aria-label="Jeans leg with a dashed cut line above the knee and scissors">
+            <rect x="200" y="30" width="150" height="250" rx="10" fill="#2B4C7E"></rect>
+            <rect x="220" y="190" width="40" height="22" rx="6" fill="#141821" opacity=".55"></rect>
+            <line x1="170" y1="170" x2="380" y2="170" stroke="#E8743B" stroke-width="4" stroke-dasharray="12 9"></line>
+            <g transform="translate(395 148)"><circle cx="0" cy="10" r="13" fill="none" stroke="#1F2430" stroke-width="5"></circle><circle cx="0" cy="38" r="13" fill="none" stroke="#1F2430" stroke-width="5"></circle><path d="M10 18 L70 4 M10 30 L70 44" stroke="#1F2430" stroke-width="5" stroke-linecap="round"></path></g>
+            <text x="170" y="160" font-family="DM Mono, monospace" font-size="15" fill="#1F2430">cut line</text>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ isStitch }}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 640 340" width="100%" height="100%" role="img" aria-label="Fabric edge with a row of back-stitches and a needle">
+            <rect x="140" y="70" width="320" height="180" rx="10" fill="#2B4C7E"></rect>
+            <path d="M160 222 H440" stroke="#F4EFE6" stroke-width="4" stroke-dasharray="16 8"></path>
+            <path d="M440 222 C 480 222, 500 180, 540 150" stroke="#E8743B" stroke-width="3" fill="none"></path>
+            <line x1="520" y1="166" x2="590" y2="110" stroke="#1F2430" stroke-width="5" stroke-linecap="round"></line>
+            <text x="160" y="270" font-family="DM Mono, monospace" font-size="15" fill="#1F2430">back-stitch, finger-width from the edge</text>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ isPrep }}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 640 340" width="100%" height="100%" role="img" aria-label="Garment laid flat next to an iron">
+            <rect x="150" y="50" width="230" height="230" rx="12" fill="#2B4C7E"></rect>
+            <path d="M420 230 h140 a10 10 0 0 0 10-10 c0-50-40-80-100-80 h-30 a20 20 0 0 0-20 20 z" fill="#1F2430"></path>
+            <path d="M480 140 v-28 h40" stroke="#1F2430" stroke-width="6" fill="none" stroke-linecap="round"></path>
+            <path d="M400 110 c10-10 0-20 10-30 M420 110 c10-10 0-20 10-30" stroke="#E8743B" stroke-width="3" fill="none"></path>
+          </svg>
+        </sc-if>
+        <figcaption style="position: absolute; left: 16px; right: 16px; bottom: 16px; background: rgba(31,36,48,.9); color: #F4EFE6; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font: 500 13px 'DM Mono', ui-monospace, monospace; color: #7FE0C4">STEP {{ num }} OF 7</span>
+          <span id="step-h" style="font-size: 20px; font-weight: 700">{{ step.title }}</span>
+          <span style="font-size: 16px; line-height: 1.5">{{ step.text }}</span>
+        </figcaption>
+      </figure>
+
+      <sc-if value="{{ step.hasNote }}" hint-placeholder-val="{{ true }}">
+        <p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; background: #E8743B; color: #1F2430; border-radius: 12px; padding: 12px 16px; font-size: 15px; line-height: 1.5"><strong style="white-space: nowrap">For your jeans:</strong> {{ step.note }}</p>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 14px">
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 12px; padding: 14px 16px">
+          <span style="font-size: 14px; font-weight: 600">Tools</span>
+          <span style="font-size: 15px; color: #4E5360">{{ step.tools }}</span>
+        </div>
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 12px; padding: 14px 16px">
+          <span style="font-size: 14px; font-weight: 600">Safety</span>
+          <span style="font-size: 15px; color: #4E5360">{{ step.safety }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-top: 1px dashed #C9BDA8; padding-top: 16px">
+        <label style="flex: 1 1 280px; display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 10px; background: {{ doneBg }}; font-size: 15px; cursor: pointer">
+          <input type="checkbox" checked="{{ checked }}" onChange="{{ toggle }}" style="width: 20px; height: 20px; accent-color: #1D6B5C">Done when: {{ step.done }}
+        </label>
+        <button type="button" onClick="{{ prev }}" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">Previous</button>
+        <sc-if value="{{ checked }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ next }}" style="min-height: 48px; padding: 0 22px; border-radius: 10px; border: none; background: #1F2430; color: #F4EFE6; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">Mark done</button>
+        </sc-if>
+        <sc-if value="{{ unchecked }}" hint-placeholder-val="{{ true }}">
+          <button type="button" disabled="" style="min-height: 48px; padding: 0 22px; border-radius: 10px; border: none; background: #D8CDBB; color: #4E5360; font: 600 15px 'DM Sans', sans-serif">Mark done</button>
+        </sc-if>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+    <section style="flex: 999 1 560px; min-width: 0; background: #1F2430; color: #F4EFE6; border-radius: 18px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+      <span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: #7FE0C4">ALL 7 STEPS DONE</span>
+      <h2 style="margin: 0; font-size: 32px; font-weight: 700">Your tote is ready.</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #C8C3BA; max-width: 56ch">Add a photo of the result. Send it to the Lab to sell and earn 70% of the sale, or keep it for yourself.</p>
+      <button type="button" style="align-self: flex-start; min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px dashed #8A93A6; background: transparent; color: #F4EFE6; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">Add a photo of the result</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="Profile.dc.html" style="display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: 10px; background: #E8743B; color: #1F2430; font-weight: 600; font-size: 16px; text-decoration: none">Send to the Lab to sell</a>
+        <a href="Profile.dc.html" style="display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: 10px; border: 1px solid #8A93A6; color: #F4EFE6; font-weight: 600; font-size: 16px; text-decoration: none">Keep it</a>
+        <button type="button" onClick="{{ restart }}" style="min-height: 50px; padding: 0 16px; border: none; background: transparent; color: #C8C3BA; font: 500 15px 'DM Sans', sans-serif; cursor: pointer">Back to the steps</button>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cur: 2, done: [true, true, false, false, false, false, false] }; }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var steps = [
+      { title: 'Prepare the jeans', kind: 'prep', text: 'Wash and dry the jeans, then lay them flat and smooth out the creases.', tools: 'Iron (optional)', safety: 'Let the iron cool on its heel, away from the edge.', done: 'jeans are clean, dry and flat', note: '' },
+      { title: 'Mark the cut line', kind: 'cut', text: 'Draw a straight chalk line across each leg, just above the damage.', tools: 'Chalk, ruler', safety: 'No sharp tools in this step.', done: 'both legs are marked at the same height', note: 'The tear is on the left knee. Mark both legs at the same height so the bag stays even.' },
+      { title: 'Cut the leg tubes', kind: 'cut', text: 'Cut straight along the chalk line on both legs. Keep the upper parts; save the lower legs for the strap.', tools: 'Fabric scissors', safety: 'Cut away from the hand holding the fabric.', done: 'you have two tubes of equal length', note: 'Stop a finger-width above the tear so no frayed threads end up in the bag.' },
+      { title: 'Close the bottom', kind: 'stitch', text: 'Turn one tube inside out and back-stitch the bottom edge closed.', tools: 'Needle, strong thread, pins', safety: 'Push the needle away from your fingers; use a thimble on denim.', done: 'the bottom seam holds when you pull it', note: 'No machine: use small back-stitches. Denim is thick, so sew through two layers at a time.' },
+      { title: 'Box the corners', kind: 'stitch', text: 'Flatten each bottom corner into a triangle and stitch straight across it.', tools: 'Needle, thread, ruler', safety: 'Keep pins pointing away from you.', done: 'the bag stands with a flat base', note: '' },
+      { title: 'Add the strap', kind: 'stitch', text: 'Cut a strip from a lower leg, fold it in half lengthwise and stitch both ends inside the top edge.', tools: 'Scissors, needle, thread', safety: 'Cut away from your hand.', done: 'the strap carries a full bag without pulling loose', note: '' },
+      { title: 'Finish and photograph', kind: 'prep', text: 'Trim loose threads, turn the bag right side out, press it and take a photo.', tools: 'Scissors, iron (optional)', safety: 'Let the iron cool before you put it away.', done: 'the bag is neat and photographed', note: '' }
+    ];
+    var finished = st.cur >= 7;
+    var i = Math.min(st.cur, 6);
+    var s = steps[i];
+    var setDone = function (n, v) { var d = st.done.slice(); d[n] = v; return d; };
+    var list = steps.map(function (x, n) {
+      var isCur = n === st.cur;
+      var ok = st.done[n];
+      return { title: x.title, mark: ok ? '✓' : String(n + 1), cur: isCur ? 'step' : 'false', bg: isCur ? '#E9E1D3' : 'transparent', font: isCur ? "600 15px 'DM Sans', sans-serif" : "400 15px 'DM Sans', sans-serif", dotBg: ok ? '#3FA796' : (isCur ? '#1F2430' : '#E9E1D3'), dotFg: isCur && !ok ? '#F4EFE6' : '#1F2430', go: function () { self.setState({ cur: n }); } };
+    });
+    var segs = steps.map(function (x, n) { return { bg: st.done[n] ? '#3FA796' : (n === st.cur ? '#E8743B' : '#D8CDBB') }; });
+    var checked = !!st.done[i];
+    return {
+      list: list, segs: segs, working: !finished, finished: finished,
+      step: Object.assign({}, s, { hasNote: !!s.note }), num: i + 1,
+      isCut: s.kind === 'cut', isStitch: s.kind === 'stitch', isPrep: s.kind === 'prep',
+      checked: checked, unchecked: !checked, doneBg: checked ? '#E4F3EE' : '#FFFBF4',
+      toggle: function () { self.setState({ done: setDone(i, !checked) }); },
+      next: function () { self.setState({ cur: i + 1 }); },
+      prev: function () { self.setState({ cur: Math.max(0, i - 1) }); },
+      restart: function () { self.setState({ cur: 6 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

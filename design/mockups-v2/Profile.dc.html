@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-knit{background-color:#3FA796;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="profile" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+    <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 50%; background: #E8743B; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px">NP</span>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 240px">
+      <h1 style="margin: 0; font-size: 30px; font-weight: 700">Noora P.</h1>
+      <span style="font-size: 15px; color: #4E5360">Member · gives, makes and buys</span>
+    </div>
+    <div role="tablist" aria-label="Profile sections" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #E9E1D3">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+        <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 18px; border: none; border-radius: 9px; background: {{ t.bg }}; color: {{ t.fg }}; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">{{ t.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ onItems }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <ul style="flex: 1 1 340px; max-width: 440px; min-width: 0; margin: 0; padding: 6px; list-style: none; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{ items }}" as="q" hint-placeholder-count="5">
+        <li><button type="button" onClick="{{ q.select }}" aria-current="{{ q.aria }}" style="width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; min-height: 64px; border-radius: 10px; border: none; background: {{ q.bg }}; color: #1F2430; font-family: 'DM Sans', sans-serif; cursor: pointer">
+          <span class="{{ q.sw }}" style="width: 44px; height: 44px; border-radius: 8px; flex: none"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ q.name }}</span><span style="font-size: 13px; color: #4E5360">{{ q.route }}</span></span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: {{ q.chipBg }}; color: {{ q.chipFg }}; white-space: nowrap">{{ q.status }}</span>
+        </button></li>
+      </sc-for>
+    </ul>
+
+    <section aria-labelledby="item-h" style="flex: 999 1 520px; min-width: 0; background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font: 400 14px 'DM Mono', ui-monospace, monospace; color: #4E5360">{{ sel.id }}</span>
+        <h2 id="item-h" style="margin: 0; font-size: 24px; font-weight: 700">{{ sel.name }}</h2>
+        <span style="font-size: 15px; color: #4E5360">{{ sel.route }}</span>
+      </div>
+      <ol style="margin: 0; padding: 0 0 0 18px; list-style: none; border-left: 2px dashed #C9BDA8; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{ trail }}" as="t" hint-placeholder-count="5">
+          <li style="position: relative; display: flex; flex-direction: column; gap: 2px">
+            <span aria-hidden="true" style="position: absolute; left: -26px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: {{ t.dot }}; border: 2px solid #FFFBF4"></span>
+            <strong style="font-size: 15px; color: {{ t.ink }}">{{ t.label }}</strong>
+            <span style="font-size: 14px; color: #4E5360">{{ t.when }}</span>
+          </li>
+        </sc-for>
+      </ol>
+      <sc-if value="{{ sel.returned }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #F4EFE6; border: 2px solid #E8743B; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <strong style="font-size: 15px">Feedback from the Lab</strong>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">The bottom seam is coming loose at one corner. Re-stitch it with smaller back-stitches, then resubmit.</p>
+          <a href="Guide.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #E8743B; color: #1F2430; font-weight: 600; text-decoration: none">Fix and resubmit</a>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ onMoney }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+      <div style="background: #1F2430; color: #F4EFE6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font: 500 13px 'DM Mono', ui-monospace, monospace; color: #7FE0C4">READY TO PAY OUT</span>
+        <span style="font-size: 36px; font-weight: 700">{{ ready }}</span>
+        <button type="button" onClick="{{ payout }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: {{ payBg }}; color: #1F2430; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">{{ payLabel }}</button>
+      </div>
+      <div style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #4E5360">Waiting for a sale</span><span style="font-size: 30px; font-weight: 700">2 items</span><span style="font-size: 14px; color: #4E5360">Listed or in check</span></div>
+      <div style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #4E5360">Paid out so far</span><span style="font-size: 30px; font-weight: 700">{{ paid }}</span><span style="font-size: 14px; color: #4E5360">Plus donor credits from 1 garment</span></div>
+    </div>
+    <section aria-labelledby="sales-h" style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; padding: 8px 0; overflow-x: auto">
+      <h2 id="sales-h" style="margin: 0; padding: 12px 20px; font-size: 18px; font-weight: 700">Your sales</h2>
+      <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px">
+        <thead><tr style="text-align: left; color: #4E5360; font-size: 13px"><th style="padding: 10px 20px; font-weight: 600">Piece</th><th style="padding: 10px; font-weight: 600">Your role</th><th style="padding: 10px; font-weight: 600">Sold for</th><th style="padding: 10px; font-weight: 600">Where the money went</th><th style="padding: 10px 20px; font-weight: 600; text-align: right">You got</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ sales }}" as="s" hint-placeholder-count="4">
+            <tr style="border-top: 1px solid #E9E1D3">
+              <td style="padding: 12px 20px; font-weight: 600">{{ s.name }}</td>
+              <td style="padding: 12px 10px; color: #4E5360">{{ s.role }}</td>
+              <td style="padding: 12px 10px">{{ s.price }}</td>
+              <td style="padding: 12px 10px; min-width: 200px"><div aria-label="{{ s.splitText }}" role="img" style="display: flex; height: 12px; border-radius: 6px; overflow: hidden"><div style="width: {{ s.fee }}; background: #C9BDA8"></div><div style="width: {{ s.you }}; background: #E8743B"></div><div style="width: {{ s.lab }}; background: #2B4C7E"></div><div style="width: {{ s.other }}; background: #3FA796"></div></div></td>
+              <td style="padding: 12px 20px; text-align: right; font-weight: 700">{{ s.got }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <p style="margin: 0; padding: 10px 20px 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #4E5360"><span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #C9BDA8"></span> Material fee</span><span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #E8743B"></span> You</span><span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #2B4C7E"></span> Lab</span><span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #3FA796"></span> Donor or maker</span></p>
+    </section>
+  </div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'items', sel: 0, paid: false }; }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var chips = { making: ['Making', '#E9E1D3', '#1F2430'], check: ['In check', '#2B4C7E', '#F4EFE6'], back: ['Returned', '#E8743B', '#1F2430'], listed: ['Listed', '#3FA796', '#1F2430'], drop: ['Drop off', '#E9E1D3', '#1F2430'], sold: ['Sold', '#1F2430', '#F4EFE6'] };
+    var data = [
+      { id: 'RF-0157', name: 'Jeans-leg tote', route: 'Made by you · step 3 of 7', s: 'making', sw: 'sw-denim', at: 1, returned: false },
+      { id: 'RF-0160', name: 'Scrunchie sets', route: 'Challenge CH-022 · you are the maker', s: 'check', sw: 'sw-stripe', at: 2, returned: false },
+      { id: 'RF-0150', name: 'Denim pencil case', route: 'Made by you', s: 'back', sw: 'sw-denim', at: 2, returned: true },
+      { id: 'RF-0159', name: 'Flannel shirt', route: 'Handed to the Lab · you are the donor', s: 'drop', sw: 'sw-plaid', at: 0, returned: false },
+      { id: 'RF-0133', name: 'T-shirt yarn bath mat', route: 'Made by you', s: 'sold', sw: 'sw-knit', at: 4, returned: false }
+    ];
+    var items = data.map(function (d, n) {
+      var c = chips[d.s];
+      return Object.assign({}, d, { status: c[0], chipBg: c[1], chipFg: c[2], bg: n === st.sel ? '#E9E1D3' : 'transparent', aria: n === st.sel ? 'true' : 'false', select: function () { self.setState({ sel: n }); } });
+    });
+    var sel = data[st.sel];
+    var steps = [['Started', '18 Nov'], ['Made', sel.at >= 1 ? '21 Nov' : 'not yet'], [sel.returned ? 'Returned with feedback' : 'In quality check', sel.at >= 2 ? '23 Nov' : 'not yet'], ['Listed in the marketplace', sel.at >= 3 ? '24 Nov' : 'not yet'], ['Sold', sel.at >= 4 ? '25 Nov' : 'not yet']];
+    var trail = steps.map(function (s, n) {
+      var done = n <= sel.at; var bad = sel.returned && n === 2;
+      return { label: s[0], when: s[1], dot: bad ? '#E8743B' : (done ? '#3FA796' : '#C9BDA8'), ink: done ? '#1F2430' : '#4E5360' };
+    });
+    var tabs = [['items', 'My items'], ['money', 'Earnings and payouts']].map(function (t) {
+      var on = st.tab === t[0];
+      return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#1F2430' : 'transparent', fg: on ? '#F4EFE6' : '#1F2430', pick: function () { self.setState({ tab: t[0] }); } };
+    });
+    var sales = [
+      { name: 'T-shirt yarn bath mat', role: 'Maker (DIY)', price: '€18.00', fee: '6%', you: '66%', lab: '28%', other: '0%', got: '€11.90', splitText: 'Fee 1.00, you 11.90, Lab 5.10' },
+      { name: 'Scrunchie set', role: 'Maker (challenge)', price: '€5.00', fee: '20%', you: '56%', lab: '16%', other: '8%', got: '€2.80', splitText: 'Fee 1.00, you 2.80, Lab 0.80, donor 0.40' },
+      { name: 'Corduroy pencil roll', role: 'Donor', price: '€7.00', fee: '14%', you: '9%', lab: '77%', other: '0%', got: '€0.60', splitText: 'Fee 1.00, you 0.60, Lab 5.40' }
+    ];
+    return {
+      tabs: tabs, onItems: st.tab === 'items', onMoney: st.tab === 'money',
+      items: items, sel: sel, trail: trail, sales: sales,
+      ready: st.paid ? '€0.00' : '€7.30', paid: st.paid ? '€15.30' : '€8.00',
+      payLabel: st.paid ? 'Payout requested' : 'Request payout', payBg: st.paid ? '#7FE0C4' : '#E8743B',
+      payout: function () { self.setState({ paid: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

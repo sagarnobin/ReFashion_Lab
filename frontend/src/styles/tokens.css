@@ -1,0 +1,75 @@
+/* ReFashion Lab design tokens — values taken from design/mockups-v2. Use only these variables for colour. */
+:root {
+  /* Ink (text) */
+  --ink: #1f2430;
+  --ink-soft: #4e5360;
+  --ink-mute: #8a93a6;
+
+  /* Station (dark scanner panels) */
+  --station: #141821;
+  --station-line: #2e3648;
+  --on-dark-mute: #c8c3ba;
+
+  /* Paper (light surfaces) */
+  --paper: #f4efe6;
+  --paper-raised: #fffbf4;
+  --paper-sunk: #e9e1d3;
+  --line: #d8cdbb;
+  --line-strong: #c9bda8;
+
+  /* Accents */
+  --orange: #e8743b;
+  --orange-tint: #f9dccb;
+  --blue: #2b4c7e;
+  --blue-deep: #1e3659;
+  --teal: #3fa796;
+  --teal-deep: #1d6b5c;
+  --teal-glow: #7fe0c4;
+  --teal-tint: #e4f3ee;
+
+  /* Type */
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  /* Shape */
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --touch-min: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--blue);
+}
+
+a:hover {
+  color: var(--blue-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

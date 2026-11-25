@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.scan{background-image:repeating-linear-gradient(0deg,rgba(127,224,196,.05) 0 1px,transparent 1px 4px)}
+@keyframes blink{50%{opacity:0}}
+.cursor{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <section class="scan" aria-label="ReFashion Lab station" style="flex: 1 1 520px; min-width: 0; background: #141821; color: #F4EFE6; padding: 48px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <svg width="36" height="36" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6.5 21A9.5 9.5 0 1 1 21 22.5" stroke="#E8743B" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3.2"></path><path d="M8.5 21.5 21 7" stroke="#F4EFE6" stroke-width="2.4" stroke-linecap="round"></path></svg>
+      <span style="font-weight: 700; font-size: 22px">ReFashion Lab</span>
+      <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 500 13px 'DM Mono', ui-monospace, monospace; color: #7FE0C4"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #7FE0C4; box-shadow: 0 0 8px #7FE0C4"></span>STATION 01 ONLINE</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <h1 style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 700; letter-spacing: -0.025em; max-width: 13ch">Old fabric. New function. Less waste.</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #C8C3BA; max-width: 44ch">Bring a garment you no longer wear. Make something new from it yourself, hand it to the Lab, or post it for a maker in the community.</p>
+    </div>
+    <div style="border: 1px solid #2E3648; border-radius: 14px; padding: 18px 20px; font: 400 14px/1.9 'DM Mono', ui-monospace, monospace; color: #7FE0C4">
+      <div>&gt; scanner ........ ready</div>
+      <div>&gt; intake bay ..... open</div>
+      <div>&gt; rulebook ....... v1 loaded</div>
+      <div>&gt; waiting for sign-in<span class="cursor" aria-hidden="true">_</span></div>
+    </div>
+  </section>
+
+  <section style="flex: 1 1 460px; min-width: 0; padding: 48px 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
+    <div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.015em">{{ heading }}</h2>
+        <p style="margin: 0; font-size: 16px; color: #4E5360">One account to give, make, buy and earn.</p>
+      </div>
+
+      <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-label="Sign in as" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #E9E1D3">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+            <button type="button" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}" style="flex: 1; min-height: 44px; border: none; border-radius: 9px; background: {{ t.bg }}; color: {{ t.fg }}; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">{{ t.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <form style="display: flex; flex-direction: column; gap: 16px">
+        <sc-if value="{{ isSignup }}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Name
+            <input type="text" placeholder="Your name" style="min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9BDA8; background: #FFFBF4; font: 400 16px 'DM Sans', sans-serif; color: #1F2430">
+          </label>
+        </sc-if>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Email
+          <input type="email" value="{{ email }}" onChange="{{ setEmail }}" style="min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9BDA8; background: #FFFBF4; font: 400 16px 'DM Sans', sans-serif; color: #1F2430">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Password
+          <input type="password" value="password" style="min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9BDA8; background: #FFFBF4; font: 400 16px 'DM Sans', sans-serif; color: #1F2430">
+        </label>
+        <sc-if value="{{ canGo }}" hint-placeholder-val="{{ true }}">
+          <a href="{{ target }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 10px; background: {{ ctaBg }}; color: #F4EFE6; font-weight: 600; font-size: 17px; text-decoration: none">{{ cta }}</a>
+        </sc-if>
+        <sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ tryStaff }}" style="min-height: 52px; border-radius: 10px; border: none; background: {{ ctaBg }}; color: #F4EFE6; font: 600 17px 'DM Sans', sans-serif; cursor: pointer">{{ cta }}</button>
+        </sc-if>
+        <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin: 0; font-size: 14px; line-height: 1.5; color: #1F2430; background: #F9DCCB; border: 1px solid #E8743B; border-radius: 10px; padding: 10px 12px">This account isn't a Lab staff account. Use the Member tab to sign in.</p>
+        </sc-if>
+      </form>
+
+      <sc-if value="{{ isMemberSide }}" hint-placeholder-val="{{ true }}">
+        <p style="margin: 0; font-size: 15px; color: #4E5360">{{ switchText }} <button type="button" onClick="{{ switchMode }}" style="border: none; background: none; padding: 0; min-height: 44px; color: #2B4C7E; font: 600 15px 'DM Sans', sans-serif; text-decoration: underline; cursor: pointer">{{ switchLink }}</button></p>
+      </sc-if>
+      <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #4E5360; background: #E4F3EE; border-radius: 10px; padding: 12px 14px"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="3.5" y="8" width="11" height="7.5" rx="1.5" stroke="#1D6B5C" stroke-width="1.6"></rect><path d="M6 8V5.5a3 3 0 0 1 6 0V8" stroke="#1D6B5C" stroke-width="1.6"></path></svg>Only the Lab's staff account can sign in here. Staff accounts are set up by the Lab; there is no staff sign-up.</p>
+      </sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'signin', tab: 'member', email: 'noora@example.com', err: false }; }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var up = st.mode === 'signup';
+    var staffTab = !up && st.tab === 'lab';
+    // Mockup stand-in for the server check: the seeded staff account's email starts with "lab".
+    var isStaffAccount = st.email.toLowerCase().indexOf('lab') === 0;
+    var tabs = [['member', 'Member'], ['lab', 'Lab staff']].map(function (t) {
+      var on = st.tab === t[0];
+      return { label: t[1], pressed: on ? 'true' : 'false', bg: on ? '#1F2430' : 'transparent', fg: on ? '#F4EFE6' : '#1F2430',
+        pick: function () { self.setState({ tab: t[0], err: false, email: t[0] === 'lab' ? 'lab@refashionlab.example' : 'noora@example.com' }); } };
+    });
+    return {
+      tabs: tabs, isSignin: !up, isSignup: up, isStaff: staffTab, isMemberSide: !staffTab,
+      heading: up ? 'Create your account' : (staffTab ? 'Lab staff sign in' : 'Sign in'),
+      email: st.email,
+      setEmail: function (e) { self.setState({ email: e.target.value, err: false }); },
+      cta: up ? 'Create account' : (staffTab ? 'Sign in to the Lab console' : 'Sign in'),
+      ctaBg: staffTab ? '#1D6B5C' : '#2B4C7E',
+      canGo: !staffTab || isStaffAccount, blocked: staffTab && !isStaffAccount,
+      target: staffTab ? 'LabOverview.dc.html' : 'Home.dc.html',
+      tryStaff: function () { self.setState({ err: true }); },
+      showError: staffTab && st.err,
+      switchText: up ? 'Already have an account?' : 'New here?',
+      switchLink: up ? 'Sign in' : 'Create an account',
+      switchMode: function () { self.setState({ mode: up ? 'signin' : 'signup', tab: 'member', err: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

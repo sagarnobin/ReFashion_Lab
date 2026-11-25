@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Challenge board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-knit{background-color:#3FA796;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+.sw-linen{background-color:#D8CDBB;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(31,36,48,.07) 0 1px,transparent 1px 4px)}
+.sw-cord{background-color:#1F2430;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 3px,transparent 3px 8px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="challenges" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 36px 32px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Challenges</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E5360; max-width: 62ch">Donated garments, cleaned and sorted by the Lab. Claim one, collect it from the station, and make it within 14 days. You earn 70% when it sells.</p>
+    </div>
+    <div role="group" aria-label="Filter challenges" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ pills }}" as="p" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 14px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px">
+      <sc-for list="{{ list }}" as="c" hint-placeholder-count="6">
+        <article style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+          <div style="display: flex; gap: 14px; padding: 16px 16px 0">
+            <div class="{{ c.sw }}" style="width: 64px; height: 64px; border-radius: 10px; flex: none"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <span style="font: 400 13px 'DM Mono', ui-monospace, monospace; color: #4E5360">{{ c.id }} · {{ c.left }}</span>
+              <h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3">{{ c.title }}</h2>
+            </div>
+          </div>
+          <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1">
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4E5360">{{ c.material }}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E9E1D3">{{ c.level }}</span>
+              <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E9E1D3">{{ c.tools }}</span>
+            </div>
+            <div style="margin-top: auto; border-top: 1px dashed #C9BDA8; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; color: #4E5360">You earn per piece</span>
+                <span style="font-size: 18px; font-weight: 700">€{{ c.earn }}</span>
+              </span>
+              <sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ c.claim }}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: none; background: #2B4C7E; color: #F4EFE6; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">Claim</button>
+              </sc-if>
+              <sc-if value="{{ c.mine }}" hint-placeholder-val="{{ false }}">
+                <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #E4F3EE; color: #1D6B5C; font-size: 14px; font-weight: 600">Claimed by you</span>
+              </sc-if>
+            </div>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </div>
+
+  <aside aria-labelledby="claims-h" style="flex: 1 1 300px; min-width: 0; max-width: 380px; display: flex; flex-direction: column; gap: 14px">
+    <div style="background: #1F2430; color: #F4EFE6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <h2 id="claims-h" style="margin: 0; font-size: 19px; font-weight: 700">Your claims</h2>
+      <sc-for list="{{ claims }}" as="m" hint-placeholder-count="2">
+        <div style="background: #2A3040; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+            <span style="font-size: 15px; font-weight: 600; line-height: 1.35">{{ m.title }}</span>
+            <span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: {{ m.clock }}; white-space: nowrap">{{ m.days }} days</span>
+          </div>
+          <div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #141821; overflow: hidden"><div style="height: 6px; width: {{ m.pct }}; background: {{ m.clock }}"></div></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <span style="font-size: 13px; color: #C8C3BA">{{ m.status }}</span>
+            <sc-if value="{{ m.canSubmit }}" hint-placeholder-val="{{ true }}">
+              <a href="Profile.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 9px; background: #E8743B; color: #1F2430; font-weight: 600; font-size: 14px; text-decoration: none">Submit for check</a>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A9A49B">If a claim runs out, the garment goes back on the board for someone else.</p>
+    </div>
+    <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="background: #E4F3EE; color: #1F2430; border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.5">{{ toast }}</div>
+    </sc-if>
+  </aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: 'all', claimed: [], toast: '' }; }
+  renderVals() {
+    var self = this;
+    var data = [
+      { id: 'CH-031', title: 'Flannel shirts into cushion covers', material: 'Batch of 6 flannel shirts, washed. Enough for 4 covers.', level: 'Medium', tools: 'Sewing machine', earn: '7.00', sw: 'sw-plaid', easy: false, machine: true, left: '12 days left' },
+      { id: 'CH-030', title: 'T-shirts into a yarn bath mat', material: '9 cotton T-shirts, already cut into strips at the Lab.', level: 'Easy', tools: 'Crochet hook', earn: '11.90', sw: 'sw-knit', easy: true, machine: false, left: '10 days left' },
+      { id: 'CH-028', title: 'Denim jacket into a work apron', material: 'One heavy denim jacket, size L, with brass buttons.', level: 'Medium', tools: 'Sewing machine', earn: '12.60', sw: 'sw-denim', easy: false, machine: true, left: '9 days left' },
+      { id: 'CH-027', title: 'Linen curtains into produce bags', material: 'Two linen curtains, faded on one side. Good for 8 bags.', level: 'Easy', tools: 'Sewing machine', earn: '4.90', sw: 'sw-linen', easy: true, machine: true, left: '7 days left' },
+      { id: 'CH-025', title: 'Corduroy trousers into pencil rolls', material: 'Two pairs of corduroy trousers, worn at the seat.', level: 'Easy', tools: 'Needle and thread', earn: '4.20', sw: 'sw-cord', easy: true, machine: false, left: '5 days left' },
+      { id: 'CH-022', title: 'Breton tops into scrunchie sets', material: '3 striped cotton tops. Elastic is supplied.', level: 'Easy', tools: 'Needle and thread', earn: '2.80', sw: 'sw-stripe', easy: true, machine: false, left: 'claimed' }
+    ];
+    var f = this.state.filter;
+    var claimed = this.state.claimed;
+    var isMine = function (id) { return id === 'CH-022' || claimed.indexOf(id) >= 0; };
+    var list = data.filter(function (c) { return f === 'all' || (f === 'easy' && c.easy) || (f === 'hand' && !c.machine); }).map(function (c) {
+      return Object.assign({}, c, { open: !isMine(c.id), mine: isMine(c.id), claim: function () { self.setState({ claimed: claimed.concat([c.id]), toast: c.id + ' claimed. Collect the material from the station within 3 days.' }); } });
+    });
+    var claims = claimed.slice().reverse().map(function (id) {
+      var c = data.filter(function (x) { return x.id === id; })[0];
+      return { title: c.title, days: 14, pct: '100%', clock: '#7FE0C4', status: 'Ready to collect', canSubmit: false };
+    }).concat([{ title: 'Breton tops into scrunchie sets', days: 9, pct: '64%', clock: '#E8743B', status: 'Building, 2 of 3 sets done', canSubmit: true }]);
+    var pills = [['all', 'All'], ['easy', 'Easy'], ['hand', 'No machine needed']].map(function (p) {
+      var on = f === p[0];
+      return { label: p[1], pressed: on ? 'true' : 'false', bg: on ? '#1F2430' : 'transparent', fg: on ? '#F4EFE6' : '#1F2430', border: on ? '#1F2430' : '#C9BDA8', pick: function () { self.setState({ filter: p[0] }); } };
+    });
+    return { list: list, claims: claims, pills: pills, hasToast: !!this.state.toast, toast: this.state.toast };
+  }
+}
+</script>
+</body>
+</html>

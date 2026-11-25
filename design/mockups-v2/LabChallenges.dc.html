@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab console challenges</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-knit{background-color:#3FA796;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+.sw-linen{background-color:#D8CDBB;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(31,36,48,.07) 0 1px,transparent 1px 4px)}
+.sw-cord{background-color:#1F2430;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 3px,transparent 3px 8px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="lab" active="challenges" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Challenges</h1>
+      <p style="margin: 0; font-size: 16px; color: #4E5360; max-width: 70ch">Manage what members see on the board. Take a challenge into the Lab and it disappears from the public board.</p>
+    </div>
+    <button type="button" onClick="{{ toggleForm }}" style="min-height: 48px; padding: 0 20px; border-radius: 10px; border: none; background: #E8743B; color: #1F2430; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">{{ formLabel }}</button>
+  </div>
+
+  <sc-if value="{{ showForm }}" hint-placeholder-val="{{ false }}">
+    <form aria-label="New challenge" style="background: #FFFBF4; border: 2px solid #E8743B; border-radius: 16px; padding: 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+      <label style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">From a received garment
+        <select style="min-height: 46px; padding: 0 10px; border-radius: 10px; border: 1px solid #C9BDA8; background: #F4EFE6; font: 400 15px 'DM Sans', sans-serif; color: #1F2430"><option>9PX1 · Two pairs of jeans (Ville H.)</option><option>4K7Q · Flannel shirt (Noora P.)</option></select>
+      </label>
+      <label style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Title
+        <input type="text" value="Jeans into a patchwork tote" style="min-height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9BDA8; background: #F4EFE6; font: 400 15px 'DM Sans', sans-serif; color: #1F2430">
+      </label>
+      <label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Level
+        <select style="min-height: 46px; padding: 0 10px; border-radius: 10px; border: 1px solid #C9BDA8; background: #F4EFE6; font: 400 15px 'DM Sans', sans-serif; color: #1F2430"><option>Easy</option><option selected="">Medium</option><option>Advanced</option></select>
+      </label>
+      <button type="button" onClick="{{ publish }}" style="min-height: 46px; padding: 0 20px; border-radius: 10px; border: none; background: #1F2430; color: #F4EFE6; font: 600 15px 'DM Sans', sans-serif; cursor: pointer">Publish to the board</button>
+    </form>
+  </sc-if>
+
+  <div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px">
+    <sc-for list="{{ pills }}" as="p" hint-placeholder-count="5">
+      <button type="button" aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: {{ p.fg }}; font: 500 14px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }} <span style="font-family: 'DM Mono', ui-monospace, monospace">{{ p.n }}</span></button>
+    </sc-for>
+  </div>
+
+  <section aria-label="Challenges" style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 16px; overflow-x: auto">
+    <table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 15px">
+      <thead><tr style="text-align: left; color: #4E5360; font-size: 13px"><th style="padding: 14px 18px; font-weight: 600">Challenge</th><th style="padding: 14px 10px; font-weight: 600">Status</th><th style="padding: 14px 10px; font-weight: 600">Who</th><th style="padding: 14px 10px; font-weight: 600">Time</th><th style="padding: 14px 10px; font-weight: 600">On public board</th><th style="padding: 14px 18px; font-weight: 600; text-align: right">Actions</th></tr></thead>
+      <tbody>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+          <tr style="border-top: 1px solid #E9E1D3">
+            <td style="padding: 12px 18px"><span style="display: flex; gap: 12px; align-items: center"><span class="{{ r.sw }}" style="width: 40px; height: 40px; border-radius: 8px; flex: none"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">{{ r.title }}</strong><span style="font: 400 13px 'DM Mono', ui-monospace, monospace; color: #4E5360">{{ r.id }} · donor {{ r.donor }}</span></span></span></td>
+            <td style="padding: 12px 10px"><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: {{ r.chipBg }}; color: {{ r.chipFg }}; white-space: nowrap">{{ r.statusLabel }}</span></td>
+            <td style="padding: 12px 10px; color: #4E5360">{{ r.who }}</td>
+            <td style="padding: 12px 10px; font-family: 'DM Mono', ui-monospace, monospace; font-size: 14px">{{ r.time }}</td>
+            <td style="padding: 12px 10px; color: {{ r.visColor }}; font-weight: 600; font-size: 14px">{{ r.visible }}</td>
+            <td style="padding: 12px 18px; text-align: right; white-space: nowrap">
+              <sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ r.take }}" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: none; background: #2B4C7E; color: #F4EFE6; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">Lab takes it</button>
+                <button type="button" onClick="{{ r.unpublish }}" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">Withdraw</button>
+              </sc-if>
+              <sc-if value="{{ r.isClaimed }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ r.extend }}" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">Extend 7 days</button>
+              </sc-if>
+              <sc-if value="{{ r.isLab }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ r.reopen }}" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">Put back on board</button>
+              </sc-if>
+              <sc-if value="{{ r.isSubmitted }}" hint-placeholder-val="{{ false }}">
+                <a href="LabQC.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 9px; background: #3FA796; color: #1F2430; font-weight: 600; font-size: 14px; text-decoration: none">Open in QC</a>
+              </sc-if>
+            </td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </section>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="background: #1F2430; color: #F4EFE6; border-radius: 12px; padding: 14px 18px; font-size: 15px; display: flex; gap: 12px; align-items: center"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7FE0C4"></span>{{ toast }}</div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', form: false, status: { 'CH-031': 'open', 'CH-030': 'open', 'CH-028': 'open', 'CH-027': 'open', 'CH-025': 'open', 'CH-022': 'claimed', 'CH-020': 'submitted', 'CH-018': 'lab' }, extra: [], toast: '' };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var base = [
+      { id: 'CH-031', title: 'Flannel shirts into cushion covers', donor: 'batch', sw: 'sw-plaid', days: '12 days left' },
+      { id: 'CH-030', title: 'T-shirts into a yarn bath mat', donor: 'Mari S.', sw: 'sw-knit', days: '10 days left' },
+      { id: 'CH-028', title: 'Denim jacket into a work apron', donor: 'Aino L.', sw: 'sw-denim', days: '9 days left' },
+      { id: 'CH-027', title: 'Linen curtains into produce bags', donor: 'batch', sw: 'sw-linen', days: '7 days left' },
+      { id: 'CH-025', title: 'Corduroy trousers into pencil rolls', donor: 'Ville H.', sw: 'sw-cord', days: '5 days left' },
+      { id: 'CH-022', title: 'Breton tops into scrunchie sets', donor: 'Mari S.', sw: 'sw-stripe', days: '9 of 14 days', who: 'Noora P.' },
+      { id: 'CH-020', title: 'Wool sweater into mittens', donor: 'Elias R.', sw: 'sw-knit', days: 'submitted', who: 'Aino L.' },
+      { id: 'CH-018', title: 'Jeans into a back-pocket organiser', donor: 'Noora P.', sw: 'sw-denim', days: 'in progress', who: 'Lab bench' }
+    ];
+    var all = st.extra.concat(base);
+    var labels = { open: ['Open', '#7FE0C4', '#1F2430'], claimed: ['Claimed', '#E8743B', '#1F2430'], submitted: ['Submitted', '#3FA796', '#1F2430'], lab: ['Lab is making it', '#2B4C7E', '#F4EFE6'], withdrawn: ['Withdrawn', '#E9E1D3', '#1F2430'] };
+    var setS = function (id, s, msg) { var c = Object.assign({}, st.status); c[id] = s; self.setState({ status: c, toast: msg }); };
+    var rows = all.filter(function (c) { return st.filter === 'all' || st.status[c.id] === st.filter; }).map(function (c) {
+      var s = st.status[c.id];
+      var l = labels[s];
+      var pub = s === 'open' || s === 'claimed';
+      return Object.assign({}, c, {
+        statusLabel: l[0], chipBg: l[1], chipFg: l[2],
+        who: s === 'open' || s === 'withdrawn' ? 'Not claimed' : (s === 'lab' ? 'Lab bench' : c.who),
+        time: s === 'lab' ? 'in progress' : c.days,
+        visible: pub ? 'Visible' : 'Hidden', visColor: pub ? '#1D6B5C' : '#4E5360',
+        isOpen: s === 'open', isClaimed: s === 'claimed', isLab: s === 'lab' || s === 'withdrawn', isSubmitted: s === 'submitted',
+        take: function () { setS(c.id, 'lab', c.id + ' moved to the Lab bench. Members no longer see it on the board.'); },
+        unpublish: function () { setS(c.id, 'withdrawn', c.id + ' withdrawn from the public board.'); },
+        reopen: function () { setS(c.id, 'open', c.id + ' is back on the public board.'); },
+        extend: function () { setS(c.id, 'claimed', c.id + ' extended by 7 days. ' + c.who + ' has been told.'); }
+      });
+    });
+    var count = function (s) { return all.filter(function (c) { return s === 'all' || st.status[c.id] === s; }).length; };
+    var pills = [['all', 'All'], ['open', 'Open'], ['claimed', 'Claimed'], ['lab', 'Lab is making'], ['submitted', 'Submitted']].map(function (p) {
+      var on = st.filter === p[0];
+      return { label: p[1], n: count(p[0]), pressed: on ? 'true' : 'false', bg: on ? '#1F2430' : 'transparent', fg: on ? '#F4EFE6' : '#1F2430', border: on ? '#1F2430' : '#C9BDA8', pick: function () { self.setState({ filter: p[0] }); } };
+    });
+    return {
+      rows: rows, pills: pills, showForm: st.form, formLabel: st.form ? 'Close' : 'New challenge',
+      toggleForm: function () { self.setState({ form: !st.form }); },
+      publish: function () {
+        var c = Object.assign({}, st.status); c['CH-033'] = 'open';
+        self.setState({ form: false, status: c, extra: [{ id: 'CH-033', title: 'Jeans into a patchwork tote', donor: 'Ville H.', sw: 'sw-denim', days: '14 days left' }], toast: 'CH-033 published. Members can claim it now.' });
+      },
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

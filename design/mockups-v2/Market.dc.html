@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marketplace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE6;color:#1F2430;font-family:'DM Sans',system-ui,sans-serif}
+a{color:#2B4C7E}a:hover{color:#1E3659}
+:focus-visible{outline:3px solid #E8743B;outline-offset:2px}
+.sw-denim{background-color:#2B4C7E;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}
+.sw-plaid{background-color:#E8743B;background-image:repeating-linear-gradient(0deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px),repeating-linear-gradient(90deg,rgba(31,36,48,.22) 0 12px,transparent 12px 34px)}
+.sw-knit{background-color:#3FA796;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.sw-stripe{background-image:repeating-linear-gradient(0deg,#2B4C7E 0 7px,#FFFBF4 7px 20px)}
+.sw-patch{background:linear-gradient(90deg,#2B4C7E 50%,#E8743B 50%) top/100% 50% no-repeat,linear-gradient(90deg,#3FA796 50%,#1F2430 50%) bottom/100% 50% no-repeat}
+.sw-cord{background-color:#1F2430;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 3px,transparent 3px 8px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EFE6; color: #1F2430; font-family: 'DM Sans', system-ui, sans-serif">
+<dc-import name="AppBar" variant="member" active="market" hint-size="100%,67px"></dc-import>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 36px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Marketplace</h1>
+      <p style="margin: 0; font-size: 17px; color: #4E5360; max-width: 60ch">Every piece started as a donated garment and passed the Lab's quality check. {{ countLabel }}</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <div role="group" aria-label="Who made it" style="display: flex; gap: 6px; background: #E9E1D3; padding: 4px; border-radius: 12px">
+        <sc-for list="{{ pills }}" as="p" hint-placeholder-count="3">
+          <button type="button" aria-pressed="{{ p.pressed }}" onClick="{{ p.pick }}" style="min-height: 40px; padding: 0 16px; border-radius: 9px; border: none; background: {{ p.bg }}; color: {{ p.fg }}; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">{{ p.label }}</button>
+        </sc-for>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4E5360">Category
+        <select style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9BDA8; background: #FFFBF4; font: 500 14px 'DM Sans', sans-serif; color: #1F2430"><option>All categories</option><option>Bags</option><option>Home</option><option>Accessories</option></select>
+      </label>
+      <a href="Checkout.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #1F2430; color: #F4EFE6; font-weight: 600; font-size: 15px; text-decoration: none">Cart <span style="font: 500 13px 'DM Mono', ui-monospace, monospace; background: #E8743B; color: #1F2430; padding: 2px 8px; border-radius: 999px">{{ cart }}</span> Checkout</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px">
+    <sc-for list="{{ items }}" as="item" hint-placeholder-count="8">
+      <article style="background: #FFFBF4; border: 1px solid #D8CDBB; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
+        <div class="{{ item.sw }}" style="height: 170px; position: relative">
+          <span style="position: absolute; left: 12px; bottom: 12px; background: rgba(31,36,48,.85); color: #F4EFE6; font: 500 12px 'DM Mono', ui-monospace, monospace; padding: 3px 8px; border-radius: 4px">{{ item.id }}</span>
+          <sc-if value="{{ item.fresh }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 12px; top: 12px; background: #3FA796; color: #1F2430; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px">Just listed</span></sc-if>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1">
+          <span style="align-self: flex-start; background: {{ item.tagBg }}; color: {{ item.tagFg }}; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 4px">{{ item.tag }}</span>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3">{{ item.name }}</h2>
+          <p style="margin: 0; font-size: 14px; color: #4E5360">From {{ item.from }} · checked by the Lab</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px">
+            <span style="font-size: 19px; font-weight: 700">€{{ item.price }}</span>
+            <button type="button" onClick="{{ item.add }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9BDA8; background: transparent; color: #1F2430; font: 600 14px 'DM Sans', sans-serif; cursor: pointer">Add to cart</button>
+          </div>
+        </div>
+      </article>
+    </sc-for>
+  </div>
+</main>
+
+<section aria-labelledby="how" style="background: #1F2430; color: #F4EFE6">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+    <h2 id="how" style="margin: 0; font-size: 24px; font-weight: 700">How a piece gets here</h2>
+    <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px">
+      <li style="display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed #E8743B; padding-top: 14px"><span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: #E8743B">1</span><strong style="font-size: 17px">Someone gives a garment</strong><span style="font-size: 15px; line-height: 1.5; color: #C8C3BA">At the station, with a photo and a few details.</span></li>
+      <li style="display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed #E8743B; padding-top: 14px"><span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: #E8743B">2</span><strong style="font-size: 17px">It gets remade</strong><span style="font-size: 15px; line-height: 1.5; color: #C8C3BA">By the donor, by the Lab, or by a maker through a challenge.</span></li>
+      <li style="display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed #E8743B; padding-top: 14px"><span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: #E8743B">3</span><strong style="font-size: 17px">The Lab checks it</strong><span style="font-size: 15px; line-height: 1.5; color: #C8C3BA">Anything that doesn't pass goes back with notes.</span></li>
+      <li style="display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed #E8743B; padding-top: 14px"><span style="font: 500 14px 'DM Mono', ui-monospace, monospace; color: #E8743B">4</span><strong style="font-size: 17px">You buy, they get paid</strong><span style="font-size: 15px; line-height: 1.5; color: #C8C3BA">The maker and the donor each earn a share.</span></li>
+    </ol>
+  </div>
+</section>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1F2430; color: #F4EFE6; padding: 14px 20px; border-radius: 12px; display: flex; gap: 16px; align-items: center; box-shadow: 0 12px 30px rgba(31,36,48,.3); font-size: 15px; z-index: 10"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #3FA796"></span><span>{{ toast }}</span><span style="font: 400 13px 'DM Mono', ui-monospace, monospace; color: #C8C3BA">Cart: {{ cart }}</span><a href="Checkout.dc.html" style="color: #E8743B; font-weight: 600">Go to checkout</a></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: 'all', cart: 2, toast: '' }; }
+  componentWillUnmount() { clearTimeout(this._t); }
+  renderVals() {
+    var self = this;
+    var all = [
+      { id: 'RF-0161', name: 'Jeans-leg tote', from: 'a pair of jeans', price: '14', sw: 'sw-denim', by: 'maker', makerName: 'Noora P.', fresh: true },
+      { id: 'RF-0138', name: 'Flannel cushion cover', from: 'a flannel shirt', price: '11', sw: 'sw-plaid', by: 'maker', makerName: 'Elias R.' },
+      { id: 'RF-0133', name: 'T-shirt yarn bath mat', from: '9 cotton T-shirts', price: '18', sw: 'sw-knit', by: 'maker', makerName: 'Noora P.' },
+      { id: 'RF-0129', name: 'Scrunchie set of three', from: 'a striped top', price: '5', sw: 'sw-stripe', by: 'lab' },
+      { id: 'RF-0126', name: 'Patchwork laptop sleeve', from: 'four fabric offcuts', price: '16', sw: 'sw-patch', by: 'maker', makerName: 'Ville H.' },
+      { id: 'RF-0121', name: 'Corduroy pencil roll', from: 'corduroy trousers', price: '7', sw: 'sw-cord', by: 'lab' },
+      { id: 'RF-0117', name: 'Denim work apron', from: 'a denim jacket', price: '19', sw: 'sw-denim', by: 'maker', makerName: 'Aino L.' },
+      { id: 'RF-0112', name: 'Sweater-sleeve mittens', from: 'a wool sweater', price: '12', sw: 'sw-knit', by: 'lab' }
+    ];
+    var f = this.state.filter;
+    var items = all.filter(function (x) { return f === 'all' || x.by === f; }).map(function (x) {
+      var lab = x.by === 'lab';
+      return Object.assign({ fresh: false }, x, {
+        tag: lab ? 'Made by the Lab' : 'Made by ' + x.makerName, tagBg: lab ? '#2B4C7E' : '#E8743B', tagFg: lab ? '#F4EFE6' : '#1F2430',
+        add: function () { self.setState({ cart: self.state.cart + 1, toast: x.name + ' added to your cart' }); clearTimeout(self._t); self._t = setTimeout(function () { self.setState({ toast: '' }); }, 4000); }
+      });
+    });
+    var pills = [['all', 'All'], ['lab', 'Made by the Lab'], ['maker', 'Made by makers']].map(function (p) {
+      var on = f === p[0];
+      return { label: p[1], pressed: on ? 'true' : 'false', bg: on ? '#1F2430' : 'transparent', fg: on ? '#F4EFE6' : '#1F2430', pick: function () { self.setState({ filter: p[0] }); } };
+    });
+    return { items: items, pills: pills, countLabel: items.length + ' pieces, each one of a kind.', hasToast: !!this.state.toast, toast: this.state.toast, cart: this.state.cart };
+  }
+}
+</script>
+</body>
+</html>
