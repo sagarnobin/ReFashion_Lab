@@ -1,11 +1,12 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlmodel import col, select
 
 from app.deps import CurrentUser, SessionDep, require_role
-from app.enums import ChallengeStatus, DropOffStatus, ItemRoute, ItemStatus, ListingStatus, PayoutStatus, Role
-from app.models import Challenge, DropOff, Garment, Item, Listing, Payout
+from app.enums import ChallengeStatus, DropOffStatus, ItemRoute, ItemStatus, ListingStatus, PayoutStatus, QCDecision, Role
+from app.models import Challenge, DropOff, Garment, Item, Listing, Payout, QCReview, User
 from app.schemas import (
     ChallengeOut,
     DropOffOut,
@@ -21,11 +22,14 @@ from app.schemas import (
     ReceiveIn,
     ReceiveOut,
     ResetOut,
+    AvailableGarmentOut,
+    QCStatsOut,
 )
 from app.seed.run import reset_and_seed
 from app.services import lifecycle as lc
 from app.services.storage import clear_uploads
 from app.views import (
+    period_start,
     challenge_out,
     drop_off_out,
     lab_listing_out,
@@ -117,6 +121,56 @@ def qc_decision(item_id: int, body: QCIn, staff: CurrentUser, session: SessionDe
     return QCOut(item_id=item_id, status=item.status, listing=listing_out(session, listing) if listing else None)
 
 
+@router.get("/qc/stats", response_model=QCStatsOut)
+def qc_stats(session: SessionDep) -> QCStatsOut:
+    """Counters for the QC header: waiting now, approved and returned since midnight (UTC)."""
+    since = period_start("today")
+
+    def decided(decision: QCDecision) -> int:
+        return int(
+            session.exec(
+                select(func.count())
+                .select_from(QCReview)
+                .where(QCReview.decision == decision, col(QCReview.created_at) >= since)
+            ).one()
+        )
+
+    pending = session.exec(select(func.count()).select_from(Item).where(Item.status == ItemStatus.qc_waiting)).one()
+    return QCStatsOut(
+        pending=int(pending), approved_today=decided(QCDecision.approve), returned_today=decided(QCDecision.return_)
+    )
+
+
+# ---------------------------------------------------------------- garments the Lab can use
+
+
+@router.get("/garments/available", response_model=list[AvailableGarmentOut])
+def available_garments(
+    session: SessionDep, for_: Annotated[Literal["challenge", "listing"], Query(alias="for")] = "challenge"
+) -> list[AvailableGarmentOut]:
+    """Received garments (or Lab-bench pieces) that can become a challenge or a Lab-made product.
+    Uses the same rule as POST /challenges and POST /listings."""
+    out: list[AvailableGarmentOut] = []
+    for garment, item in lc.lab_ready_garments(session, for_):
+        drop = session.exec(select(DropOff).where(DropOff.garment_id == garment.id)).first()
+        ch = lc.challenge_for_item(session, item.id) if item else None
+        code = drop.code if drop else ch.id if ch else garment.id
+        donor_id = lc.donor_for(session, garment)
+        donor = session.get(User, donor_id).name if donor_id else "Lab batch"  # type: ignore[union-attr]
+        out.append(
+            AvailableGarmentOut(
+                garment_id=garment.id,
+                code=code,
+                garment_type=garment.type,
+                donor_name=donor,
+                kind="lab_bench" if item else "received",
+                item_title=item.title if item else None,
+                label=f"{code} · {garment.type} ({donor})",
+            )
+        )
+    return out
+
+
 # ---------------------------------------------------------------- challenges
 
 
@@ -195,8 +249,8 @@ def lab_listings(
     session: SessionDep, status_: Annotated[ListingStatus | None, Query(alias="status")] = None
 ) -> list[LabListingOut]:
     q = select(Listing)
-    if status_:
-        q = q.where(Listing.status == status_)
+    # Removed listings are gone for the Lab too, unless asked for explicitly.
+    q = q.where(Listing.status == status_) if status_ else q.where(Listing.status != ListingStatus.removed)
     return [lab_listing_out(session, lst) for lst in session.exec(q.order_by(col(Listing.listed_at).desc())).all()]
 
 
@@ -228,7 +282,7 @@ def lab_made_listing(body: LabListingIn, session: SessionDep) -> LabListingOut:
     garment = session.get(Garment, body.garment_id)
     if garment is None:
         raise _404("Garment")
-    item = lc.garment_ready_for_lab(session, garment)
+    item = lc.garment_ready_for_lab(session, garment, "listing")
     if item is None:
         item = Item(garment_id=garment.id, title=body.title, route=ItemRoute.lab, donor_id=lc.donor_for(session, garment))
     item.title, item.project_id = body.title, body.project_id or item.project_id

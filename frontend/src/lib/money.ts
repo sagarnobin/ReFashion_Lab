@@ -14,3 +14,10 @@ export function eurShort(cents: number): string {
 export function plain(cents: number): string {
   return eur(cents).replace('€', '')
 }
+
+/** "14.50" / "14,50" / "14" → 1450 cents; null when it isn't a price. */
+export function parseEuros(text: string): number | null {
+  const t = text.trim().replace(',', '.').replace(/^€\s*/, '')
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(t)) return null
+  return Math.round(parseFloat(t) * 100)
+}

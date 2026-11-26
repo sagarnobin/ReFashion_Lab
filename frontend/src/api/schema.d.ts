@@ -345,6 +345,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab/garments/available": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Available Garments
+         * @description Received garments (or Lab-bench pieces) that can become a challenge or a Lab-made product.
+         *     Uses the same rule as POST /challenges and POST /listings.
+         */
+        get: operations["available_garments_api_lab_garments_available_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lab/listings": {
         parameters: {
             query?: never;
@@ -453,6 +474,26 @@ export interface paths {
         };
         /** Qc Queue */
         get: operations["qc_queue_api_lab_qc_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab/qc/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Qc Stats
+         * @description Counters for the QC header: waiting now, approved and returned since midnight (UTC).
+         */
+        get: operations["qc_stats_api_lab_qc_stats_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -674,6 +715,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AvailableGarmentOut */
+        AvailableGarmentOut: {
+            /** Code */
+            code: string;
+            /** Donor Name */
+            donor_name: string;
+            /** Garment Id */
+            garment_id: string;
+            /** Garment Type */
+            garment_type: string;
+            /** Item Title */
+            item_title: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "received" | "lab_bench";
+            /** Label */
+            label: string;
+        };
         /** Body_create_garment_api_garments_post */
         Body_create_garment_api_garments_post: {
             /**
@@ -1278,6 +1339,15 @@ export interface components {
             item_id: number;
             listing: components["schemas"]["ListingOut"] | null;
             status: components["schemas"]["ItemStatus"];
+        };
+        /** QCStatsOut */
+        QCStatsOut: {
+            /** Approved Today */
+            approved_today: number;
+            /** Pending */
+            pending: number;
+            /** Returned Today */
+            returned_today: number;
         };
         /** ReceiveIn */
         ReceiveIn: {
@@ -1996,6 +2066,37 @@ export interface operations {
             };
         };
     };
+    available_garments_api_lab_garments_available_get: {
+        parameters: {
+            query?: {
+                for?: "challenge" | "listing";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailableGarmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lab_listings_api_lab_listings_get: {
         parameters: {
             query?: {
@@ -2235,6 +2336,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QCItemOut"][];
+                };
+            };
+        };
+    };
+    qc_stats_api_lab_qc_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QCStatsOut"];
                 };
             };
         };

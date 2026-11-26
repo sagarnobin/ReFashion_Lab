@@ -1,6 +1,60 @@
 {
   "components": {
     "schemas": {
+      "AvailableGarmentOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "donor_name": {
+            "title": "Donor Name",
+            "type": "string"
+          },
+          "garment_id": {
+            "title": "Garment Id",
+            "type": "string"
+          },
+          "garment_type": {
+            "title": "Garment Type",
+            "type": "string"
+          },
+          "item_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Title"
+          },
+          "kind": {
+            "enum": [
+              "received",
+              "lab_bench"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "garment_id",
+          "code",
+          "garment_type",
+          "donor_name",
+          "kind",
+          "item_title",
+          "label"
+        ],
+        "title": "AvailableGarmentOut",
+        "type": "object"
+      },
       "Body_create_garment_api_garments_post": {
         "properties": {
           "closeup": {
@@ -1715,6 +1769,29 @@
         "title": "QCOut",
         "type": "object"
       },
+      "QCStatsOut": {
+        "properties": {
+          "approved_today": {
+            "title": "Approved Today",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "returned_today": {
+            "title": "Returned Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "approved_today",
+          "returned_today"
+        ],
+        "title": "QCStatsOut",
+        "type": "object"
+      },
       "ReceiveIn": {
         "properties": {
           "decision": {
@@ -2980,6 +3057,63 @@
         ]
       }
     },
+    "/api/lab/garments/available": {
+      "get": {
+        "description": "Received garments (or Lab-bench pieces) that can become a challenge or a Lab-made product.\nUses the same rule as POST /challenges and POST /listings.",
+        "operationId": "available_garments_api_lab_garments_available_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "for",
+            "required": false,
+            "schema": {
+              "default": "challenge",
+              "enum": [
+                "challenge",
+                "listing"
+              ],
+              "title": "For",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvailableGarmentOut"
+                  },
+                  "title": "Response Available Garments Api Lab Garments Available Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Available Garments",
+        "tags": [
+          "lab"
+        ]
+      }
+    },
     "/api/lab/listings": {
       "get": {
         "operationId": "lab_listings_api_lab_listings_get",
@@ -3371,6 +3505,33 @@
           }
         ],
         "summary": "Qc Queue",
+        "tags": [
+          "lab"
+        ]
+      }
+    },
+    "/api/lab/qc/stats": {
+      "get": {
+        "description": "Counters for the QC header: waiting now, approved and returned since midnight (UTC).",
+        "operationId": "qc_stats_api_lab_qc_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QCStatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Qc Stats",
         "tags": [
           "lab"
         ]

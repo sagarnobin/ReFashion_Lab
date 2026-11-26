@@ -84,7 +84,8 @@ def test_listing_hide_show_remove(client: TestClient, session: Session, lab_toke
     assert session.get(Item, 1).status == "returned"  # type: ignore[union-attr]  # back to Elias
     assert client.delete("/api/lab/listings/1", headers=h).status_code == 409
     statuses = {r["id"]: r["status"] for r in client.get("/api/lab/listings", headers=h).json()}
-    assert statuses[1] == "removed" and statuses[6] == "hidden" and len(statuses) == 18
+    # Removed rows leave the Lab list too (M5); they're still there with ?status=removed.
+    assert 1 not in statuses and statuses[6] == "hidden" and len(statuses) == 17
 
 
 def test_overview_matches_rows(client: TestClient, session: Session, lab_token: str) -> None:

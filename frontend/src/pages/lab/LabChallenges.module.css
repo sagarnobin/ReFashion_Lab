@@ -1,0 +1,86 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.pillOn {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pad {
+  padding: 18px;
+}
+
+.table {
+  min-width: 820px;
+}
+
+.time {
+  font-size: 14px;
+}
+
+.visible,
+.hidden {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visible {
+  color: var(--teal-deep);
+}
+
+.hidden {
+  color: var(--ink-soft);
+}
+
+.cOpen {
+  background: var(--teal-glow);
+  color: var(--ink);
+}
+
+.cClaimed {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.cSubmitted {
+  background: var(--teal);
+  color: var(--ink);
+}
+
+.cLab {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.cMuted {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.grow1 {
+  flex: 1 1 240px;
+}
+
+.grow2 {
+  flex: 2 1 280px;
+}
+
+.noGarments {
+  margin: 0;
+  font-size: 15px;
+}

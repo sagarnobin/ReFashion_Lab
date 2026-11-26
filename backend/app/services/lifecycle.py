@@ -5,6 +5,7 @@ Callers commit nothing themselves: these functions commit on success.
 """
 
 from datetime import datetime, timedelta
+from typing import Literal
 
 from fastapi import HTTPException, status
 from sqlmodel import Session, col, select
@@ -313,23 +314,51 @@ def new_challenge(
 # ---------------------------------------------------------------- drop-offs and Lab intake
 
 
-def garment_ready_for_lab(session: Session, garment: Garment) -> Item | None:
-    """A received garment the Lab can turn into a challenge or a product.
-    Returns its existing Lab item (still being made, never listed) or None if it has no item yet."""
-    received = session.exec(
-        select(DropOff).where(DropOff.garment_id == garment.id, DropOff.status == DropOffStatus.received)
-    ).first()
-    if received is None:
-        raise conflict("This garment hasn't been received at the station")
+LabPurpose = Literal["challenge", "listing"]
+
+
+def garment_ready_for_lab(session: Session, garment: Garment, purpose: LabPurpose = "challenge") -> Item | None:
+    """Can the Lab turn this garment into a challenge (or a Lab-made product)? Raises 409 if not.
+
+    Returns the garment's Lab item when there is one (still being made, never listed), or None when the
+    garment was received and has no item yet. A challenge the Lab took into its own bench counts as
+    "being made by the Lab": it can become a Lab-made product, but not a second challenge.
+    The same rule feeds GET /api/lab/garments/available, so the list and the POST never disagree.
+    """
     items = session.exec(select(Item).where(Item.garment_id == garment.id)).all()
     if not items:
+        received = session.exec(
+            select(DropOff).where(DropOff.garment_id == garment.id, DropOff.status == DropOffStatus.received)
+        ).first()
+        if received is None:
+            raise conflict("This garment hasn't been received at the station")
         return None
     item = items[0]
     if len(items) > 1 or item.route != ItemRoute.lab or item.status != ItemStatus.making:
         raise conflict("This garment is already being used")
-    if challenge_for_item(session, item.id) is not None:
+    if session.exec(select(Listing).where(Listing.item_id == item.id)).first() is not None:
+        raise conflict("This garment is already listed")
+    ch = challenge_for_item(session, item.id)
+    if ch is not None and not (purpose == "listing" and ch.status == ChallengeStatus.lab):
         raise conflict("This garment is already a challenge")
     return item
+
+
+def lab_ready_garments(session: Session, purpose: LabPurpose) -> list[tuple[Garment, Item | None]]:
+    """Every garment `garment_ready_for_lab` would accept for `purpose`."""
+    received = select(DropOff.garment_id).where(DropOff.status == DropOffStatus.received)
+    at_lab = select(Item.garment_id).where(Item.route == ItemRoute.lab, Item.status == ItemStatus.making)
+    ids = set(session.exec(received).all()) | set(session.exec(at_lab).all())
+    out: list[tuple[Garment, Item | None]] = []
+    for gid in sorted(ids):
+        garment = session.get(Garment, gid)
+        if garment is None:
+            continue
+        try:
+            out.append((garment, garment_ready_for_lab(session, garment, purpose)))
+        except HTTPException:
+            continue
+    return out
 
 
 def donor_for(session: Session, garment: Garment) -> int | None:

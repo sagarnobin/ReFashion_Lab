@@ -1,0 +1,31 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 100px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+}
+
+.value {
+  font: 500 24px var(--font-mono);
+}
+
+.label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.dark {
+  border-color: var(--station);
+  background: var(--station);
+}
+
+.dark .value {
+  color: var(--teal-glow);
+}
+
+.dark .label {
+  color: var(--on-dark-mute);
+}

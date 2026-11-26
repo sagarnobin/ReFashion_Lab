@@ -336,6 +336,22 @@ class OverviewOut(BaseModel):
     products: list[ProductRow]
 
 
+class QCStatsOut(BaseModel):
+    pending: int
+    approved_today: int
+    returned_today: int
+
+
+class AvailableGarmentOut(BaseModel):
+    garment_id: str
+    code: str  # drop-off code, challenge id, or garment id: what the desk calls it
+    garment_type: str
+    donor_name: str
+    kind: Literal["received", "lab_bench"]
+    item_title: str | None
+    label: str  # "9PX1 · Two pairs of jeans (Ville H.)"
+
+
 class ResetOut(BaseModel):
     counts: dict[str, int]
     session_cleared: bool = Field(

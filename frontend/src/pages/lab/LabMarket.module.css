@@ -1,0 +1,123 @@
+.pad {
+  padding: 18px;
+}
+
+.table {
+  min-width: 880px;
+}
+
+.dim td {
+  opacity: 0.65;
+}
+
+.dim td:last-child {
+  opacity: 1;
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+}
+
+.madeLab {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.madeMaker {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editPrice {
+  min-height: var(--touch-min);
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font: 500 13px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.priceForm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.euro {
+  font-weight: 700;
+}
+
+.priceInputSmall {
+  width: 76px;
+  font-family: var(--font-mono);
+}
+
+.priceInput {
+  width: 100px;
+  font-family: var(--font-mono);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.st_live {
+  color: var(--teal-deep);
+}
+
+.st_live .dot {
+  background: var(--teal);
+}
+
+.st_hidden {
+  color: var(--ink-soft);
+}
+
+.st_hidden .dot {
+  background: var(--line-strong);
+}
+
+.st_sold {
+  color: var(--ink-soft);
+}
+
+.st_sold .dot {
+  background: var(--ink);
+}
+
+.grow1 {
+  flex: 1 1 220px;
+}
+
+.grow2 {
+  flex: 2 1 240px;
+}
+
+.noGarments {
+  margin: 0;
+  font-size: 15px;
+}

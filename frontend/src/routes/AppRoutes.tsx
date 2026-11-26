@@ -9,7 +9,10 @@ import { Home } from '../pages/member/Home'
 import { Market } from '../pages/member/Market'
 import { PostChallenge } from '../pages/member/PostChallenge'
 import { Profile } from '../pages/member/Profile'
-import { Placeholder } from '../pages/Placeholder'
+import { LabChallenges } from '../pages/lab/LabChallenges'
+import { LabMarket } from '../pages/lab/LabMarket'
+import { Overview } from '../pages/lab/Overview'
+import { QualityCheck } from '../pages/lab/QualityCheck'
 import { SignIn } from '../pages/SignIn'
 import { homeFor, useSession } from '../state/session'
 import { PublicOnly, RequireRole } from './guards'
@@ -38,8 +41,6 @@ function Fallback() {
   return <Navigate to={user ? homeFor(user.role) : '/signin'} replace />
 }
 
-const M5 = 'M5 (Lab console)'
-
 export function AppRoutes() {
   return (
     <Routes>
@@ -57,10 +58,10 @@ export function AppRoutes() {
       </Route>
 
       <Route path="lab" element={<Layout role="lab" />}>
-        <Route index element={<Placeholder title="Overview" lead="Sales, the pipeline and garments waiting at the desk." milestone={M5} />} />
-        <Route path="qc" element={<Placeholder title="Quality check" lead="Approve, return with feedback, or move a piece to the Lab bench." milestone={M5} />} />
-        <Route path="challenges" element={<Placeholder title="Challenges" lead="Take challenges into the Lab, withdraw, extend, or post a new one." milestone={M5} />} />
-        <Route path="market" element={<Placeholder title="Marketplace" lead="Hide, show or remove listings, and add Lab-made products." milestone={M5} />} />
+        <Route index element={<Overview />} />
+        <Route path="qc" element={<QualityCheck />} />
+        <Route path="challenges" element={<LabChallenges />} />
+        <Route path="market" element={<LabMarket />} />
       </Route>
 
       <Route path="*" element={<Fallback />} />
