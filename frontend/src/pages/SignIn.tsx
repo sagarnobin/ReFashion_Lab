@@ -53,7 +53,7 @@ function StationPanel() {
   return (
     <section className={styles.station} aria-label="ReFashion Lab station">
       <div className={styles.stationTop}>
-        <LogoMark size={36} />
+        <LogoMark size={88} />
         <span className={styles.stationName}>ReFashion Lab</span>
         <span className={`${styles.online} ${online ? '' : styles.offline}`}>
           <span className={styles.onlineDot} aria-hidden="true" />
@@ -194,7 +194,7 @@ export function SignIn({ mode }: { mode: Mode }) {
               error={errors.password}
               maxLength={72}
             />
-            <Button type="submit" variant={staff ? 'staff' : 'primary'} busy={submit.isPending} busyLabel="One moment…">
+            <Button type="submit" variant={staff ? 'staff' : 'primary'} busy={submit.isPending} busyLabel="One momentâ€¦">
               {cta}
             </Button>
             {errors.form && (

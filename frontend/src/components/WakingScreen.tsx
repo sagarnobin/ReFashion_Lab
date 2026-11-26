@@ -20,7 +20,7 @@ export function WakingScreen({ failed = false, onRetry, retrying = false }: Prop
     <main className={styles.page}>
       <section className={styles.panel} aria-labelledby="waking-title">
         <div className={styles.brand}>
-          <LogoMark size={36} />
+          <LogoMark size={64} />
           <span>ReFashion Lab</span>
         </div>
         <h1 id="waking-title" className={styles.title}>
