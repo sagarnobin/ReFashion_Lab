@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useSession } from '../state/session'
 import { useToasts } from '../state/toasts'
 import styles from './Toaster.module.css'
@@ -18,6 +19,11 @@ export function Toaster() {
         >
           <span className={styles.dot} aria-hidden="true" />
           <span className={styles.message}>{t.message}</span>
+          {t.link && (
+            <Link to={t.link.to} className={styles.action} onClick={() => dismiss(t.id)}>
+              {t.link.label}
+            </Link>
+          )}
           {t.retry && (
             <button
               type="button"

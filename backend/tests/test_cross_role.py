@@ -22,7 +22,7 @@ def test_demo_script(client: TestClient, noora_token: str, elias_token: str, lab
     # 2. The Lab receives the drop-off and approves Noora's tote: it goes live.
     assert code in {d["code"] for d in client.get("/api/lab/drop-offs?status=waiting", headers=lab).json()}
     assert client.post(f"/api/lab/drop-offs/{code}/receive", headers=lab, json={"decision": "make"}).status_code == 200
-    listing = client.post(f"/api/lab/qc/{TOTE}", headers=lab, json={"checklist": QC_ALL, "decision": "approve"}).json()["listing"]
+    listing = client.post(f"/api/lab/qc/{TOTE}", headers=lab, json={"checklist": QC_ALL, "decision": "approve", "price_cents": 1400}).json()["listing"]
     assert listing["id"] in {r["id"] for r in client.get("/api/listings").json()}
 
     # 3. Noora sees "Listed".

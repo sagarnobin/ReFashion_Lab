@@ -19,6 +19,10 @@ function loginReturns(reply: { status?: number; body: unknown }) {
   const bodies: unknown[] = []
   mockFetch({
     'GET /api/health': { body: { status: 'ok' } },
+    // what Home loads after signing in
+    'GET /api/me/items': { body: [] },
+    'GET /api/challenges': { body: [] },
+    'GET /api/listings': { body: [] },
     'POST /api/auth/login': (init) => {
       bodies.push(JSON.parse(String(init.body)))
       return reply
@@ -36,7 +40,7 @@ describe('sign in', () => {
     await waitFor(() => expect(where()).toBe('/'))
     expect(bodies[0]).toEqual({ email: 'noora@example.com', password: 'secret-pass', as_role: 'member' })
     expect(useSession.getState().user).toEqual(NOORA)
-    expect(useToasts.getState().toasts[0]?.message).toBe('Signed in as Noora P.')
+    expect(useToasts.getState().toasts.map((t) => t.message)).toContain('Signed in as Noora P.')
   })
 
   it('routes by the account role, not the tab: Lab account on the Member tab lands in the console', async () => {

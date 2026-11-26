@@ -15,7 +15,7 @@ export function signedInAs(user: User, token = 'tok-' + user.id): void {
 }
 
 type Reply = { status?: number; body?: unknown }
-type Handler = Reply | ((init: RequestInit) => Reply)
+type Handler = Reply | ((init: RequestInit, url: URL) => Reply)
 
 /** Mock fetch by "METHOD /path" (query string ignored). Unknown routes answer 404. */
 export function mockFetch(routes: Record<string, Handler>) {
@@ -23,7 +23,8 @@ export function mockFetch(routes: Record<string, Handler>) {
     const url = new URL(String(input), 'http://test')
     const key = `${init.method ?? 'GET'} ${url.pathname}`
     const handler = routes[key]
-    const reply = typeof handler === 'function' ? handler(init) : (handler ?? { status: 404, body: { detail: 'Not found' } })
+    const reply =
+      typeof handler === 'function' ? handler(init, url) : (handler ?? { status: 404, body: { detail: 'Not found' } })
     return new Response(reply.body === undefined ? '' : JSON.stringify(reply.body), {
       status: reply.status ?? 200,
       headers: { 'Content-Type': 'application/json' },

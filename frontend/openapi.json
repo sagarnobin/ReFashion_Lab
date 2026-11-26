@@ -184,6 +184,20 @@
           "status": {
             "$ref": "#/components/schemas/ChallengeStatus"
           },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -313,6 +327,20 @@
           },
           "status": {
             "$ref": "#/components/schemas/DropOffStatus"
+          },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
           }
         },
         "required": [
@@ -505,6 +533,7 @@
         "type": "object"
       },
       "ItemCreateIn": {
+        "additionalProperties": false,
         "properties": {
           "garment_id": {
             "title": "Garment Id",
@@ -793,6 +822,20 @@
           "status": {
             "$ref": "#/components/schemas/ListingStatus"
           },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -917,6 +960,20 @@
           "status": {
             "$ref": "#/components/schemas/ListingStatus"
           },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -940,6 +997,42 @@
         "title": "ListingOut",
         "type": "object"
       },
+      "ListingPatchIn": {
+        "additionalProperties": false,
+        "description": "Lab only: hide/show a listing and/or change its price.",
+        "properties": {
+          "price_cents": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "hidden"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "ListingPatchIn",
+        "type": "object"
+      },
       "ListingStatus": {
         "enum": [
           "live",
@@ -949,23 +1042,6 @@
         ],
         "title": "ListingStatus",
         "type": "string"
-      },
-      "ListingStatusIn": {
-        "properties": {
-          "status": {
-            "enum": [
-              "live",
-              "hidden"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "title": "ListingStatusIn",
-        "type": "object"
       },
       "LoginIn": {
         "properties": {
@@ -994,6 +1070,7 @@
         "type": "object"
       },
       "OrderIn": {
+        "additionalProperties": false,
         "properties": {
           "delivery": {
             "$ref": "#/components/schemas/Delivery",
@@ -1379,6 +1456,20 @@
             "title": "Status",
             "type": "string"
           },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -1557,6 +1648,20 @@
           "suggested_price_cents": {
             "title": "Suggested Price Cents",
             "type": "integer"
+          },
+          "swatch": {
+            "default": "patch",
+            "enum": [
+              "denim",
+              "plaid",
+              "knit",
+              "stripe",
+              "cord",
+              "linen",
+              "patch"
+            ],
+            "title": "Swatch",
+            "type": "string"
           },
           "title": {
             "title": "Title",
@@ -3026,8 +3131,8 @@
         ]
       },
       "patch": {
-        "description": "Hide or show a listing.",
-        "operationId": "set_listing_api_lab_listings__listing_id__patch",
+        "description": "Hide or show a listing and/or change its price (only the Lab sets prices).",
+        "operationId": "edit_listing_api_lab_listings__listing_id__patch",
         "parameters": [
           {
             "in": "path",
@@ -3043,7 +3148,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ListingStatusIn"
+                "$ref": "#/components/schemas/ListingPatchIn"
               }
             }
           },
@@ -3076,7 +3181,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Set Listing",
+        "summary": "Edit Listing",
         "tags": [
           "lab"
         ]

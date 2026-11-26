@@ -23,15 +23,15 @@ def test_qc_queue(client: TestClient, lab_token: str) -> None:
 
 def test_approve_needs_all_four_checks(client: TestClient, lab_token: str) -> None:
     res = client.post(
-        f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL | {"threads": False}, "decision": "approve"}
+        f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL | {"threads": False}, "decision": "approve", "price_cents": 1400}
     )
     assert res.status_code == 422 and "1 check left" in res.json()["detail"]
-    res = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": {"seams": True}, "decision": "approve"})
+    res = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": {"seams": True}, "decision": "approve", "price_cents": 1400})
     assert res.status_code == 422
 
 
-def test_approve_lists_at_suggested_price(client: TestClient, lab_token: str, noora_token: str) -> None:
-    res = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL, "decision": "approve"})
+def test_approve_lists_at_the_labs_price(client: TestClient, lab_token: str, noora_token: str) -> None:
+    res = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL, "decision": "approve", "price_cents": 1400})
     assert res.status_code == 200, res.text
     listing = res.json()["listing"]
     assert listing["price_cents"] == 1400 and listing["category"] == "Bags" and listing["just_listed"]
@@ -41,7 +41,7 @@ def test_approve_lists_at_suggested_price(client: TestClient, lab_token: str, no
     assert entry["status"] == "listed" and entry["price_cents"] == 1400
     assert entry["trail"][3]["at"] is not None
     # Approving again is a conflict.
-    again = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL, "decision": "approve"})
+    again = client.post(f"/api/lab/qc/{TOTE}", headers=auth(lab_token), json={"checklist": QC_ALL, "decision": "approve", "price_cents": 1400})
     assert again.status_code == 409
 
 

@@ -56,6 +56,7 @@ from app.services import projects
 from app.services.earnings import member_balance
 from app.services.lifecycle import NO_MACHINE_TOOLS, challenge_for_item
 from app.services.storage import photo_url
+from app.services.swatch import swatch_for
 
 JUST_LISTED = timedelta(hours=24)
 
@@ -102,6 +103,7 @@ def drop_off_out(session: Session, d: DropOff) -> DropOffOut:
         challenge_id=challenge_id,
         challenge_draft=draft,
         donor_name=_name(session, g.owner_id) or "",
+        swatch=swatch_for(g),
         expires_at=d.expires_at,
         received_at=d.received_at,
         created_at=d.created_at,
@@ -137,6 +139,7 @@ def challenge_out(session: Session, ch: Challenge, viewer_id: int | None = None)
         donor_name=_name(session, item.donor_id),
         item_status=item.status,
         photo_url=photo_url(g.photo_path) if g else None,
+        swatch=swatch_for(g),
         created_at=ch.created_at,
     )
 
@@ -158,6 +161,7 @@ def listing_out(session: Session, lst: Listing) -> ListingOut:
         status=lst.status,
         just_listed=utcnow() - as_utc(lst.listed_at) < JUST_LISTED,
         photo_url=photo_url(g.photo_path) if g else None,
+        swatch=swatch_for(g),
         listed_at=lst.listed_at,
     )
 
@@ -253,6 +257,7 @@ def profile_entry(session: Session, user: User, item: Item) -> ProfileEntry:
         listing_id=listing.id if listing else None,
         price_cents=listing.price_cents if listing else None,
         photo_url=photo_url(g.photo_path) if g else None,
+        swatch=swatch_for(g),
         updated_at=item.updated_at,
     )
 
@@ -292,6 +297,7 @@ def profile_entries(session: Session, user: User, limit: int) -> list[ProfileEnt
                     TrailStep(key="sold", label="Sold", at=None),
                 ],
                 photo_url=photo_url(g.photo_path),
+                swatch=swatch_for(g),
                 updated_at=d.created_at,
             )
         )
@@ -398,6 +404,7 @@ def qc_item_out(session: Session, item: Item) -> QCItemOut:
         suggested_category=category,
         challenge_id=ch.id if ch else None,
         photo_url=photo_url(g.photo_path) if g else None,
+        swatch=swatch_for(g),
         last_feedback=last_return.feedback if last_return else None,
         submitted_at=item.updated_at,
     )

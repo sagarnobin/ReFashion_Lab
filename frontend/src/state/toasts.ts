@@ -7,6 +7,8 @@ export type Toast = {
   kind: ToastKind
   message: string
   retry?: () => void
+  /** In-app link, e.g. "Go to checkout" after adding to the cart. */
+  link?: { label: string; to: string }
 }
 
 type ToastState = {
@@ -36,7 +38,8 @@ export const useToasts = create<ToastState>((set, get) => ({
 }))
 
 export const toast = {
-  success: (message: string) => useToasts.getState().push({ kind: 'success', message }),
+  success: (message: string, opts: { link?: Toast['link'] } = {}) =>
+    useToasts.getState().push({ kind: 'success', message, link: opts.link }),
   error: (message: string, opts: { retry?: () => void } = {}) =>
     useToasts.getState().push({ kind: 'error', message, retry: opts.retry }),
 }

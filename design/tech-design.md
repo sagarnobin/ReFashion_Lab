@@ -238,9 +238,11 @@ REST under `/api`, JSON in and out, `Authorization: Bearer <JWT>` on every route
 | Cart and checkout | `POST /api/orders` {listing\_ids, delivery} → order marked paid (simulated), listings set to sold, ledger rows written |
 | My profile | `GET /api/me/items` (with status trail and QC feedback) · `GET /api/me/earnings` · `POST /api/me/payouts` |
 | Lab: overview | `GET /api/lab/overview?period=` · `GET /api/lab/drop-offs` · `POST /api/lab/drop-offs/{code}/receive` {decision: make / challenge} · `POST /api/lab/reset` |
-| Lab: quality check | `GET /api/lab/qc` · `POST /api/lab/qc/{item_id}` {checklist, decision: approve / return / refine, feedback} → approve creates the listing |
+| Lab: quality check | `GET /api/lab/qc` (with the project's suggested price) · `POST /api/lab/qc/{item_id}` {checklist, decision: approve / return / refine, feedback, price_cents} → approve requires `price_cents` (the QC screen pre-fills the suggestion) and creates the listing |
 | Lab: challenges | `GET /api/lab/challenges?status=` · `POST /api/lab/challenges` (new) · `POST /api/lab/challenges/{id}/take` · `/withdraw` · `/reopen` · `/extend` |
-| Lab: marketplace | `GET /api/lab/listings` (all statuses) · `PATCH /api/lab/listings/{id}` {status: live / hidden} · `DELETE /api/lab/listings/{id}` · `POST /api/lab/listings` (Lab-made product) |
+| Lab: marketplace | `GET /api/lab/listings` (all statuses) · `PATCH /api/lab/listings/{id}` {status: live / hidden and/or price_cents} · `DELETE /api/lab/listings/{id}` · `POST /api/lab/listings` (Lab-made product) |
+
+**Only the Lab sets prices.** Prices are set when the Lab approves a piece in QC and can only be changed by the Lab afterwards. Every member endpoint rejects a price-like field (`price`, `price_cents`, …) with `422` instead of ignoring it.
 
 **Cross-role effects the demo shows live:** member submits → item appears in Lab QC; Lab approves → listing goes live and the member sees "Listed"; Lab returns → member sees the feedback; buyer pays → ledger rows appear in the maker's and donor's earnings and in Lab Overview; Lab takes a challenge → it disappears from the public board.
 
@@ -335,7 +337,7 @@ The AI scan and the cross-screen state go in early, so whatever slips is polish 
 
 **Day 2 (Thu–Fri)**
 
-5. **M4 — Member screens (3 h).** Home with upload and the 3 routes, drop-off code, post a challenge, challenge board, marketplace, cart and simulated checkout, My profile. Route A shows "Guided steps coming soon" until M2.
+5. **M4 — Member screens (3 h).** Home with upload and the 3 routes, drop-off code, post a challenge, challenge board, marketplace, cart and simulated checkout, My profile. Route A shows "Guided steps coming soon" until M2. Cards without a photo show a fabric swatch the API derives from the garment (`swatch`). Mockup-only buttons with no server action are left out: "Mark as dropped off (demo)" (only the Lab desk receives), "Edit the post" and "Replay checkout".
 6. **M5 — Lab console (3 h).** Overview with drop-off intake and reset, quality check with locked Approve, challenge management, marketplace management.
 7. **M2 — Route A: AI and guided steps (3 h, moved after the rulebook is agreed with the designer).** Setup questions, rulebook tables and matching, Gemini with JSON schema, Groq fallback, cache, rule-only fallback, writer step with validator, guided-steps screen.
 8. **M6 — Deploy and harden (2 h)** and **M7 — Rehearse (1 h).** Render blueprint, env vars, cold-start screen, phone layout, offline booth run; then the demo script end to end 3 times and code freeze.

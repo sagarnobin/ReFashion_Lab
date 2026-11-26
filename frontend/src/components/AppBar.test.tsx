@@ -22,6 +22,14 @@ describe('AppBar', () => {
     expect(screen.queryByText('LAB CONSOLE')).not.toBeInTheDocument()
   })
 
+  it('member: "Give a garment" stays active on the drop-off and challenge pages', () => {
+    signedInAs(NOORA)
+    renderAt(<AppBar role="member" />, '/drop-off/4K7Q')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Give a garment' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Challenges' })).not.toHaveAttribute('aria-current')
+  })
+
   it('member: the cart shows how many pieces are in it', () => {
     signedInAs(NOORA)
     useCart.getState().add(1)

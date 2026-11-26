@@ -384,10 +384,10 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Set Listing
-         * @description Hide or show a listing.
+         * Edit Listing
+         * @description Hide or show a listing and/or change its price (only the Lab sets prices).
          */
-        patch: operations["set_listing_api_lab_listings__listing_id__patch"];
+        patch: operations["edit_listing_api_lab_listings__listing_id__patch"];
         trace?: never;
     };
     "/api/lab/overview": {
@@ -746,6 +746,12 @@ export interface components {
             /** Photo Url */
             photo_url: string | null;
             status: components["schemas"]["ChallengeStatus"];
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
             /** Title */
             title: string;
             /** Tools */
@@ -788,6 +794,12 @@ export interface components {
             received_at: string | null;
             route: components["schemas"]["DropOffRoute"];
             status: components["schemas"]["DropOffStatus"];
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
         };
         /**
          * DropOffRoute
@@ -955,6 +967,12 @@ export interface components {
             /** Source Text */
             source_text: string;
             status: components["schemas"]["ListingStatus"];
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
             /** Title */
             title: string;
         };
@@ -1006,22 +1024,30 @@ export interface components {
             /** Source Text */
             source_text: string;
             status: components["schemas"]["ListingStatus"];
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
             /** Title */
             title: string;
+        };
+        /**
+         * ListingPatchIn
+         * @description Lab only: hide/show a listing and/or change its price.
+         */
+        ListingPatchIn: {
+            /** Price Cents */
+            price_cents?: number | null;
+            /** Status */
+            status?: ("live" | "hidden") | null;
         };
         /**
          * ListingStatus
          * @enum {string}
          */
         ListingStatus: "live" | "hidden" | "removed" | "sold";
-        /** ListingStatusIn */
-        ListingStatusIn: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "live" | "hidden";
-        };
         /** LoginIn */
         LoginIn: {
             /** @default member */
@@ -1170,6 +1196,12 @@ export interface components {
             route_text: string;
             /** Status */
             status: string;
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
             /** Title */
             title: string;
             /** Trail */
@@ -1231,6 +1263,12 @@ export interface components {
             suggested_category: string;
             /** Suggested Price Cents */
             suggested_price_cents: number;
+            /**
+             * Swatch
+             * @default patch
+             * @enum {string}
+             */
+            swatch: "denim" | "plaid" | "knit" | "stripe" | "cord" | "linen" | "patch";
             /** Title */
             title: string;
         };
@@ -2053,7 +2091,7 @@ export interface operations {
             };
         };
     };
-    set_listing_api_lab_listings__listing_id__patch: {
+    edit_listing_api_lab_listings__listing_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -2064,7 +2102,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ListingStatusIn"];
+                "application/json": components["schemas"]["ListingPatchIn"];
             };
         };
         responses: {

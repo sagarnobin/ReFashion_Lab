@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { Role } from '../api/types'
 import { useCart } from '../state/cart'
 import { useSession } from '../state/session'
@@ -6,9 +6,12 @@ import { toast } from '../state/toasts'
 import { LogoMark } from './Logo'
 import styles from './AppBar.module.css'
 
-const NAV: Record<Role, { to: string; label: string; end?: boolean }[]> = {
+type NavItem = { to: string; label: string; end?: boolean; also?: string[] }
+
+const NAV: Record<Role, NavItem[]> = {
   member: [
-    { to: '/', label: 'Give a garment', end: true },
+    // The drop-off and post-a-challenge pages belong to "Give a garment" (AppBar.dc.html: active="give").
+    { to: '/', label: 'Give a garment', end: true, also: ['/drop-off/', '/challenge/new'] },
     { to: '/challenges', label: 'Challenges' },
     { to: '/market', label: 'Marketplace' },
   ],
@@ -30,13 +33,17 @@ export function initials(name: string): string {
     .join('')
 }
 
-const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)
+function isActive(item: NavItem, path: string): boolean {
+  const own = item.end ? path === item.to : path === item.to || path.startsWith(item.to + '/')
+  return own || (item.also ?? []).some((p) => path.startsWith(p))
+}
 
 /** Shared app bar (AppBar.dc.html): member variant has an orange stripe, Lab a teal one + LAB CONSOLE. */
 export function AppBar({ role }: { role: Role }) {
   const user = useSession((s) => s.user)
   const signOut = useSession((s) => s.signOut)
   const cartCount = useCart((s) => s.ids.length)
+  const { pathname } = useLocation()
   const lab = role === 'lab'
   const name = user?.name ?? ''
 
@@ -54,12 +61,20 @@ export function AppBar({ role }: { role: Role }) {
           </span>
         )}
         <nav aria-label="Main" className={styles.nav}>
-          {NAV[role].map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-              <span className={styles.activeDot} aria-hidden="true" />
-              {item.label}
-            </NavLink>
-          ))}
+          {NAV[role].map((item) => {
+            const on = isActive(item, pathname)
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={on ? `${styles.link} ${styles.active}` : styles.link}
+                aria-current={on ? 'page' : undefined}
+              >
+                <span className={styles.activeDot} aria-hidden="true" />
+                {item.label}
+              </Link>
+            )
+          })}
         </nav>
         <div className={styles.right}>
           {!lab && (

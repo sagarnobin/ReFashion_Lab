@@ -1,0 +1,33 @@
+.chip {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.sunk {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.blue {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.orange {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.teal {
+  background: var(--teal);
+  color: var(--ink);
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--paper);
+}

@@ -47,6 +47,7 @@ function StationPanel() {
     queryKey: ['health'],
     queryFn: () => api.get<{ status: string }>('/api/health'),
     refetchInterval: 30_000,
+    meta: { silentError: true }, // shown as STATION 01 OFFLINE instead
   })
   const online = health.isSuccess
   return (

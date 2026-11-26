@@ -1,0 +1,39 @@
+.swatch {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background-color: var(--paper-sunk);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.bottomLeft {
+  left: 12px;
+  bottom: 12px;
+  background: var(--ink-veil);
+  color: var(--paper);
+  font: 500 12px var(--font-mono);
+}
+
+.topRight {
+  right: 12px;
+  top: 12px;
+  background: var(--teal);
+  color: var(--ink);
+  font-weight: 600;
+}

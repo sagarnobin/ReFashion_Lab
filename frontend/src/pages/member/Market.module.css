@@ -1,0 +1,284 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 36px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.segment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--paper-sunk);
+}
+
+.segBtn {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.segOn {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.catLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.select {
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: 500 14px var(--font-sans);
+}
+
+.cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.cart:hover {
+  color: var(--paper);
+}
+
+.count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font: 500 13px var(--font-mono);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+}
+
+.image {
+  height: 170px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.maker {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.makerLab {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.from {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-size: 19px;
+}
+
+.add,
+.inCart {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--radius-field);
+  font: 600 14px var(--font-sans);
+}
+
+.add {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.add:hover {
+  border-color: var(--ink);
+}
+
+.inCart {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  text-decoration: none;
+}
+
+.inCart:hover {
+  color: var(--teal-deep);
+}
+
+/* ---- how a piece gets here */
+.how {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.howInner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.howTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--orange);
+}
+
+.stepItem strong {
+  font-size: 17px;
+}
+
+.stepNo {
+  font: 500 14px var(--font-mono);
+  color: var(--orange);
+}
+
+.stepText {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--on-dark-mute);
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .howInner {
+    padding: 32px 16px;
+  }
+
+  .h1 {
+    font-size: 28px;
+  }
+}

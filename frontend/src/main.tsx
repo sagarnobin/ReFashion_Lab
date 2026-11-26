@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { queryClient } from './api/queryClient'
 import App from './App.tsx'
 import './styles/tokens.css'
+import './styles/swatches.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,0 +1,51 @@
+.bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper-sunk);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+}
+
+.fee {
+  background: var(--line-strong);
+}
+
+.you {
+  background: var(--orange);
+}
+
+.lab {
+  background: var(--blue);
+}
+
+.other {
+  background: var(--teal);
+}
+
+.legend {
+  margin: 0;
+  padding: 10px 20px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}

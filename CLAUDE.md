@@ -31,6 +31,7 @@ If they disagree, stop and ask the user. Do not guess.
 ## Coding rules
 - Money is integer cents, EUR. Material fee €1.00 is taken before the split. Split logic lives in one pure function with tests.
 - Status values are enums exactly as in the tech design (items, challenges, listings, drop-offs, payouts).
+- Only the Lab sets prices (QC approve and listing edits); member endpoints reject any price field with 422.
 - Every button either calls the API or is not rendered. Every mutation shows a toast. Loading = skeleton, error = toast with retry.
 - Match the mockup for each page: same copy, structure and tokens. Colours only via `tokens.css` variables.
 - Accessibility floor: real buttons/links/labels, visible focus ring, ≥44px touch targets, `prefers-reduced-motion` respected.

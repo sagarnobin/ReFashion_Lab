@@ -3,7 +3,7 @@ from datetime import timedelta
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 
-from app.deps import MemberUser, SessionDep
+from app.deps import NoPrice, MemberUser, SessionDep
 from app.enums import DropOffRoute, ItemRoute
 from app.models import DropOff, Garment, Item, utcnow
 from app.routers.me import get_owned_item
@@ -16,7 +16,7 @@ from app.views import drop_off_out, profile_entry
 router = APIRouter(prefix="/api/items", tags=["items"])
 
 
-@router.post("", response_model=ItemCreateOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ItemCreateOut, status_code=status.HTTP_201_CREATED, dependencies=[NoPrice])
 def create_item(body: ItemCreateIn, user: MemberUser, session: SessionDep) -> ItemCreateOut:
     """Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.
     Route A (make it yourself) arrives with the guided steps in M2."""
@@ -64,7 +64,7 @@ def create_item(body: ItemCreateIn, user: MemberUser, session: SessionDep) -> It
     return ItemCreateOut(drop_off=drop_off_out(session, with_retry(session, attempt)))
 
 
-@router.post("/{item_id}/submit", response_model=ProfileEntry)
+@router.post("/{item_id}/submit", response_model=ProfileEntry, dependencies=[NoPrice])
 def submit(item_id: int, user: MemberUser, session: SessionDep) -> ProfileEntry:
     """Send a finished piece (or a fixed returned one) to the Lab's quality check."""
     item = submit_item(session, user, get_owned_item(session, user, item_id))

@@ -136,14 +136,17 @@ def qc_decide(
         left = sum(1 for k in QC_CHECKS if not checklist[k])
         if left:
             raise unprocessable(f"{left} check{'s' if left > 1 else ''} left before you can approve")
-        default_price, default_category = projects.suggested(item.project_id)
+        if price_cents is None:
+            # Only the Lab sets prices, and it must do so explicitly (the QC screen pre-fills a suggestion).
+            raise unprocessable("Set a price before approving")
+        _, default_category = projects.suggested(item.project_id)
         garment = session.get(Garment, item.garment_id)
         assert garment is not None
         listing = Listing(
             item_id=item.id,  # type: ignore[arg-type]
             title=item.title,
             category=category or default_category,
-            price_cents=price_cents if price_cents is not None else default_price,
+            price_cents=price_cents,
             made_by_label=made_by_label(session, item),
             source_text=source_text(garment),
             status=ListingStatus.live,
@@ -394,12 +397,18 @@ def receive_drop_off(
 # ---------------------------------------------------------------- listings and checkout
 
 
-def set_listing_status(session: Session, listing: Listing, new_status: ListingStatus) -> Listing:
+def update_listing(
+    session: Session, listing: Listing, new_status: ListingStatus | None, price_cents: int | None
+) -> Listing:
+    """Lab only: hide/show and/or reprice a listing that is still for sale."""
     if listing.status not in (ListingStatus.live, ListingStatus.hidden):
         raise conflict("A sold or removed listing can't be changed")
-    if new_status not in (ListingStatus.live, ListingStatus.hidden):
-        raise unprocessable("Status must be live or hidden")
-    listing.status = new_status
+    if new_status is not None:
+        if new_status not in (ListingStatus.live, ListingStatus.hidden):
+            raise unprocessable("Status must be live or hidden")
+        listing.status = new_status
+    if price_cents is not None:
+        listing.price_cents = price_cents
     session.add(listing)
     session.commit()
     session.refresh(listing)

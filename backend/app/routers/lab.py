@@ -13,7 +13,7 @@ from app.schemas import (
     LabListingIn,
     LabListingOut,
     LabPayoutOut,
-    ListingStatusIn,
+    ListingPatchIn,
     OverviewOut,
     QCIn,
     QCItemOut,
@@ -208,10 +208,11 @@ def _listing(session: SessionDep, listing_id: int) -> Listing:
 
 
 @router.patch("/listings/{listing_id}", response_model=LabListingOut)
-def set_listing(listing_id: int, body: ListingStatusIn, session: SessionDep) -> LabListingOut:
-    """Hide or show a listing."""
+def edit_listing(listing_id: int, body: ListingPatchIn, session: SessionDep) -> LabListingOut:
+    """Hide or show a listing and/or change its price (only the Lab sets prices)."""
+    new_status = ListingStatus(body.status) if body.status else None
     return lab_listing_out(
-        session, lc.set_listing_status(session, _listing(session, listing_id), ListingStatus(body.status))
+        session, lc.update_listing(session, _listing(session, listing_id), new_status, body.price_cents)
     )
 
 

@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlmodel import Session, col, select
 
-from app.deps import MemberUser, SessionDep
+from app.deps import NoPrice, MemberUser, SessionDep
 from app.enums import ChallengeStatus
 from app.models import Challenge, DropOff, Garment, Item, Order, User
 from app.schemas import ChallengeOut, DropOffOut, EarningsOut, OrderOut, PayoutOut, ProfileEntry
@@ -70,7 +70,7 @@ def my_earnings(user: MemberUser, session: SessionDep) -> EarningsOut:
     return earnings(session, user)
 
 
-@router.post("/payouts", response_model=PayoutOut, status_code=status.HTTP_201_CREATED)
+@router.post("/payouts", response_model=PayoutOut, status_code=status.HTTP_201_CREATED, dependencies=[NoPrice])
 def my_payout(user: MemberUser, session: SessionDep):  # type: ignore[no-untyped-def]
     """Request the whole ready amount (simulated payout)."""
     return request_payout(session, user, member_balance(session, user.id).ready_cents)  # type: ignore[arg-type]

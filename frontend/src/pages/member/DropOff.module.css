@@ -1,0 +1,258 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 32px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crumbs {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.primary {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-field);
+  background: var(--blue);
+  color: var(--paper);
+  font: 600 15px var(--font-sans);
+  cursor: pointer;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.codePanel {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  padding: 28px;
+  border-radius: 20px;
+  background-color: var(--station);
+  background-image: var(--scanlines);
+  color: var(--paper);
+}
+
+.codeText {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.codeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px var(--font-mono);
+  color: var(--teal-glow);
+}
+
+.glow {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal-glow);
+  box-shadow: 0 0 8px var(--teal-glow);
+}
+
+.code {
+  font: 500 52px var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.meta {
+  font: 400 14px var(--font-mono);
+  color: var(--ink-mute);
+}
+
+/* CSS stand-in for a QR code, as in the mockup */
+.qr {
+  flex: none;
+  width: 150px;
+  height: 150px;
+  box-sizing: border-box;
+  border: 10px solid var(--paper);
+  border-radius: var(--radius-field);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, var(--station) 50%, transparent 50%),
+    linear-gradient(var(--station) 50%, transparent 50%);
+  background-size:
+    14px 14px,
+    22px 22px;
+  background-blend-mode: difference;
+}
+
+.details {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+}
+
+.h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  font-size: 15px;
+}
+
+.dl dt {
+  color: var(--ink-soft);
+}
+
+.dl dd {
+  margin: 0;
+}
+
+.detailFoot {
+  margin-top: auto;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.whatNext {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.h2Big {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 3px dashed var(--line-strong);
+}
+
+.stage strong {
+  font-size: 17px;
+}
+
+.stageLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 13px var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.stageDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.stageText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.done {
+  border-top-style: solid;
+  border-top-color: var(--teal);
+}
+
+.done .stageLabel {
+  color: var(--teal-deep);
+}
+
+.done .stageDot {
+  background: var(--teal);
+}
+
+.stage.next {
+  border-top-color: var(--orange);
+}
+
+.stage.next .stageDot {
+  background: var(--orange);
+}
+
+.foot {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .h1 {
+    font-size: 28px;
+  }
+
+  .code {
+    font-size: 44px;
+  }
+}

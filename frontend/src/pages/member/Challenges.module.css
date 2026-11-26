@@ -1,0 +1,292 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 36px 32px 64px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.main {
+  flex: 999 1 640px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 18px;
+}
+
+.empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+}
+
+.cardTop {
+  display: flex;
+  gap: 14px;
+  padding: 16px 16px 0;
+}
+
+.cardSwatch {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-field);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardId {
+  font: 400 13px var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+
+.material {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cardFoot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.earn {
+  display: flex;
+  flex-direction: column;
+}
+
+.earnLabel {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.earn strong {
+  font-size: 18px;
+}
+
+.claim {
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-field);
+  background: var(--blue);
+  color: var(--paper);
+  font: 600 15px var(--font-sans);
+  cursor: pointer;
+}
+
+.claim:hover:not(:disabled) {
+  background: var(--blue-deep);
+}
+
+.claim:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.mine,
+.taken {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border-radius: var(--radius-field);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mine {
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.taken {
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+}
+
+/* ---- claims panel */
+.aside {
+  flex: 1 1 300px;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.panelEmpty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--on-dark-mute);
+}
+
+.claimCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--station-raised);
+}
+
+.claimRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.claimTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.claimDays {
+  font: 500 14px var(--font-mono);
+  color: var(--teal-glow);
+  white-space: nowrap;
+}
+
+.late {
+  color: var(--orange);
+}
+
+.track {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--station);
+}
+
+.fill {
+  height: 6px;
+  background: var(--teal-glow);
+}
+
+.lateFill {
+  background: var(--orange);
+}
+
+.claimStatus {
+  font-size: 13px;
+  color: var(--on-dark-mute);
+}
+
+.submit {
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--orange);
+  color: var(--ink);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.footnote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--on-dark-faint);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .aside {
+    max-width: none;
+  }
+
+  .h1 {
+    font-size: 28px;
+  }
+}

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import col, select
 
-from app.deps import MemberUser, SessionDep
+from app.deps import NoPrice, MemberUser, SessionDep
 from app.enums import ChallengeStatus
 from app.models import Challenge, Item
 from app.schemas import ChallengeOut, ProfileEntry
@@ -38,14 +38,14 @@ def _get(session: SessionDep, challenge_id: str) -> Challenge:
     return ch
 
 
-@router.post("/{challenge_id}/claim", response_model=ChallengeOut)
+@router.post("/{challenge_id}/claim", response_model=ChallengeOut, dependencies=[NoPrice])
 def claim_challenge(challenge_id: str, user: MemberUser, session: SessionDep) -> ChallengeOut:
     """Claim it: collect the material within 3 days, make it within 14. You earn 70% when it sells."""
     release_expired(session)
     return challenge_out(session, claim(session, user, _get(session, challenge_id)), user.id)
 
 
-@router.post("/{challenge_id}/submit", response_model=ProfileEntry)
+@router.post("/{challenge_id}/submit", response_model=ProfileEntry, dependencies=[NoPrice])
 def submit_challenge(challenge_id: str, user: MemberUser, session: SessionDep) -> ProfileEntry:
     release_expired(session)
     ch = _get(session, challenge_id)

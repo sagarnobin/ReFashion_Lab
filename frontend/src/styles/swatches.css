@@ -1,0 +1,39 @@
+/* Fabric swatches from design/mockups-v2 (.sw-*). Used when a piece has no photo. */
+.sw-denim {
+  background-color: var(--blue);
+  background-image: repeating-linear-gradient(45deg, var(--weave-light) 0 2px, transparent 2px 7px);
+}
+
+.sw-plaid {
+  background-color: var(--orange);
+  background-image:
+    repeating-linear-gradient(0deg, var(--weave-dark) 0 12px, transparent 12px 34px),
+    repeating-linear-gradient(90deg, var(--weave-dark) 0 12px, transparent 12px 34px);
+}
+
+.sw-knit {
+  background-color: var(--teal);
+  background-image: repeating-linear-gradient(0deg, var(--weave-light-strong) 0 4px, transparent 4px 9px);
+}
+
+.sw-stripe {
+  background-image: repeating-linear-gradient(0deg, var(--blue) 0 7px, var(--paper-raised) 7px 20px);
+}
+
+.sw-linen {
+  background-color: var(--line);
+  background-image:
+    repeating-linear-gradient(0deg, var(--weave-fine) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, var(--weave-fine) 0 1px, transparent 1px 4px);
+}
+
+.sw-cord {
+  background-color: var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--weave-light-soft) 0 3px, transparent 3px 8px);
+}
+
+.sw-patch {
+  background:
+    linear-gradient(90deg, var(--blue) 50%, var(--orange) 50%) top / 100% 50% no-repeat,
+    linear-gradient(90deg, var(--teal) 50%, var(--ink) 50%) bottom / 100% 50% no-repeat;
+}

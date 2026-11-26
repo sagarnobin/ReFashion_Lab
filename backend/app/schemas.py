@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.enums import (
     ChallengeStatus,
@@ -77,6 +77,7 @@ class ProfileEntry(BaseModel):
     listing_id: int | None = None
     price_cents: int | None = None
     photo_url: str | None = None
+    swatch: Literal["denim", "plaid", "knit", "stripe", "cord", "linen", "patch"] = "patch"
     updated_at: datetime
 
 
@@ -106,6 +107,7 @@ class DropOffOut(BaseModel):
     expires_at: datetime | None
     received_at: datetime | None
     created_at: datetime
+    swatch: Literal["denim", "plaid", "knit", "stripe", "cord", "linen", "patch"] = "patch"
 
 
 class ChallengeOut(BaseModel):
@@ -126,6 +128,7 @@ class ChallengeOut(BaseModel):
     donor_name: str | None
     item_status: ItemStatus
     photo_url: str | None
+    swatch: Literal["denim", "plaid", "knit", "stripe", "cord", "linen", "patch"] = "patch"
     created_at: datetime
 
 
@@ -142,6 +145,7 @@ class ListingOut(BaseModel):
     status: ListingStatus
     just_listed: bool
     photo_url: str | None
+    swatch: Literal["denim", "plaid", "knit", "stripe", "cord", "linen", "patch"] = "patch"
     listed_at: datetime
 
 
@@ -210,6 +214,7 @@ class QCItemOut(BaseModel):
     suggested_category: str
     challenge_id: str | None
     photo_url: str | None
+    swatch: Literal["denim", "plaid", "knit", "stripe", "cord", "linen", "patch"] = "patch"
     last_feedback: str | None
     submitted_at: datetime
 
@@ -223,6 +228,7 @@ class LabListingOut(ListingOut):
 
 
 class ItemCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # members can't slip in a price or anything else
     garment_id: str
     route: ItemRoute
     # Route C
@@ -238,6 +244,7 @@ class ItemCreateOut(BaseModel):
 
 
 class OrderIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # the price comes from the listing, never the buyer
     listing_ids: list[int] = Field(min_length=1, max_length=10)
     delivery: Delivery = Delivery.pickup
 
@@ -246,8 +253,15 @@ class QCIn(BaseModel):
     checklist: dict[str, bool]
     decision: QCDecision
     feedback: Annotated[str, StringConstraints(max_length=600)] = ""
+    # Only the Lab sets prices: required to approve (the QC screen pre-fills the project's suggestion).
     price_cents: int | None = Field(None, ge=100, le=100_000)
     category: Literal["Bags", "Home", "Accessories"] | None = None
+
+    @model_validator(mode="after")
+    def price_needed_to_approve(self) -> "QCIn":
+        if self.decision == QCDecision.approve and self.price_cents is None:
+            raise ValueError("Set a price before approving")
+        return self
 
 
 class QCOut(BaseModel):
@@ -279,8 +293,18 @@ class LabChallengeIn(BaseModel):
     material: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""
 
 
-class ListingStatusIn(BaseModel):
-    status: Literal["live", "hidden"]
+class ListingPatchIn(BaseModel):
+    """Lab only: hide/show a listing and/or change its price."""
+
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["live", "hidden"] | None = None
+    price_cents: int | None = Field(None, ge=100, le=100_000)
+
+    @model_validator(mode="after")
+    def something_to_change(self) -> "ListingPatchIn":
+        if self.status is None and self.price_cents is None:
+            raise ValueError("Send a status, a price, or both")
+        return self
 
 
 class LabListingIn(BaseModel):

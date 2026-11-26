@@ -4,7 +4,7 @@ from typing import Annotated
 import httpx
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 
-from app.deps import CurrentUser, MemberUser, SessionDep
+from app.deps import NoPrice, CurrentUser, MemberUser, SessionDep
 from app.enums import Role
 from app.models import Garment
 from app.schemas import GarmentOut
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/garments", tags=["garments"])
 Short = Annotated[str, Form(max_length=40)]
 
 
-@router.post("", response_model=GarmentOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=GarmentOut, status_code=status.HTTP_201_CREATED, dependencies=[NoPrice])
 async def create_garment(
     user: MemberUser,
     session: SessionDep,

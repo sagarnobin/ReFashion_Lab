@@ -1,0 +1,50 @@
+.trail {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+  border-left: 2px dashed var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dot {
+  position: absolute;
+  left: -26px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--paper-raised);
+  background: var(--line-strong);
+}
+
+.label {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.date {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.done .dot {
+  background: var(--teal);
+}
+
+.done .label,
+.back .label {
+  color: var(--ink);
+}
+
+.back .dot {
+  background: var(--orange);
+}

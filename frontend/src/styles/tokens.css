@@ -31,7 +31,22 @@
   --font-sans: 'DM Sans', system-ui, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
 
+  /* More dark-surface shades (Challenges claims panel) */
+  --station-raised: #2a3040;
+  --on-dark-faint: #a9a49b;
+
+  /* Fabric weave overlays for the swatches (mockups' .sw-* classes) */
+  --weave-light: rgb(255 255 255 / 0.09);
+  --weave-light-strong: rgb(255 255 255 / 0.14);
+  --weave-light-soft: rgb(255 255 255 / 0.1);
+  --weave-dark: rgb(31 36 48 / 0.22);
+  --weave-fine: rgb(31 36 48 / 0.07);
+
   /* Overlays and effects */
+  --ink-veil: rgb(31 36 48 / 0.85);
+  --backdrop: rgb(31 36 48 / 0.6);
+  --shadow-lift: 0 14px 30px rgb(31 36 48 / 0.18);
+  --shadow-modal: 0 24px 60px rgb(31 36 48 / 0.35);
   --on-dark-hover: rgb(244 239 230 / 0.12);
   --scanlines: repeating-linear-gradient(0deg, rgb(127 224 196 / 0.05) 0 1px, transparent 1px 4px);
   --shadow-float: 0 6px 24px rgb(20 24 33 / 0.18);

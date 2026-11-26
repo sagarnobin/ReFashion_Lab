@@ -24,6 +24,7 @@ export default function App() {
     enabled: !booted,
     staleTime: Infinity,
     gcTime: 0,
+    meta: { silentError: true }, // the waking screen shows this failure itself
   })
 
   useEffect(() => {
