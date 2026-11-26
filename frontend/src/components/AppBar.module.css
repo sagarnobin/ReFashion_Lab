@@ -199,3 +199,60 @@
     margin-left: auto;
   }
 }
+
+/* Phones: logo + actions on one row, nav as one swipeable row below. The logo
+   sticker spells the name and the profile link keeps its aria-label, so the
+   hidden texts stay readable to screen readers. */
+@media (max-width: 480px) {
+  .inner {
+    padding: 6px 12px;
+    gap: 6px 8px;
+  }
+
+  .brand {
+    min-width: var(--touch-min);
+    justify-content: center;
+  }
+
+  .brandName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .meName {
+    display: none;
+  }
+
+  .me {
+    padding: 0 6px;
+  }
+
+  .pill,
+  .signOut {
+    padding: 0 8px;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-basis: calc(100% + 24px);
+    margin: 0 -12px;
+    padding: 0 12px 2px;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .link {
+    flex: none;
+    padding: 0 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}

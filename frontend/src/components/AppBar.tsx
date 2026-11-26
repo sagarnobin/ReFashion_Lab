@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { Role } from '../api/types'
 import { useCart } from '../state/cart'
@@ -46,13 +47,22 @@ export function AppBar({ role }: { role: Role }) {
   const { pathname } = useLocation()
   const lab = role === 'lab'
   const name = user?.name ?? ''
+  const navRef = useRef<HTMLElement>(null)
+
+  // On phones the nav is one swipeable row: keep the current page's link in view.
+  useEffect(() => {
+    const nav = navRef.current
+    const on = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return
+    nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2
+  }, [pathname])
 
   return (
     <header className={`${styles.bar} ${lab ? styles.labStripe : styles.memberStripe}`}>
       <div className={styles.inner}>
         <Link to={lab ? '/lab' : '/'} className={styles.brand}>
           <LogoMark />
-          <span>ReFashion Lab</span>
+          <span className={styles.brandName}>ReFashion Lab</span>
         </Link>
         {lab && (
           <span className={styles.badge}>
@@ -60,7 +70,7 @@ export function AppBar({ role }: { role: Role }) {
             LAB CONSOLE
           </span>
         )}
-        <nav aria-label="Main" className={styles.nav}>
+        <nav aria-label="Main" className={styles.nav} ref={navRef}>
           {NAV[role].map((item) => {
             const on = isActive(item, pathname)
             return (
@@ -108,7 +118,9 @@ export function AppBar({ role }: { role: Role }) {
             <span className={`${styles.avatar} ${lab ? styles.avatarLab : ''}`} aria-hidden="true">
               {initials(name)}
             </span>
-            <span aria-hidden="true">{name}</span>
+            <span aria-hidden="true" className={styles.meName}>
+              {name}
+            </span>
           </NavLink>
           <button
             type="button"

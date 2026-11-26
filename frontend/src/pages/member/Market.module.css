@@ -281,4 +281,16 @@
   .h1 {
     font-size: 28px;
   }
+
+  .segment {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .segBtn {
+    flex: 1 1 auto;
+    min-width: var(--touch-min);
+    padding: 0 10px;
+    white-space: nowrap;
+  }
 }

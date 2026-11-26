@@ -417,7 +417,31 @@
     padding: 24px 16px 48px;
   }
 
+  .list {
+    max-width: none;
+  }
+
+  /* The caption sits under the drawing instead of over it, so neither hides the other. */
   .board {
-    height: 300px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .board > svg {
+    height: 220px;
+  }
+
+  .caption {
+    position: static;
+    margin: 0 12px 12px;
+  }
+
+  .stepTitle {
+    font-size: 18px;
+  }
+
+  .stepText {
+    font-size: 15px;
   }
 }
