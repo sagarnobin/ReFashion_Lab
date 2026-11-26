@@ -8,7 +8,11 @@ from sqlalchemy import Integer, delete, func, text
 from sqlmodel import Session, SQLModel, select
 
 from app.config import get_settings
-from app.enums import LedgerShare, PayoutStatus, QCDecision, Role
+from app.enums import GuideLabel, LedgerShare, PayoutStatus, QCDecision, Role
+from app.guide.enrich import picture_alt, picture_key
+from app.guide.prepare import notes_for
+from app.guide.profile import RouteAAnswers, build_profile
+from app.rulebook import get_rulebook
 from app.models import (
     TABLES_DELETE_ORDER,
     Challenge,
@@ -41,6 +45,40 @@ INT_ID_TABLES = [
 def _hash(password: str) -> str:
     # bcrypt is slow on purpose; one hash per distinct password per process is enough for the seed.
     return hash_password(password)
+
+
+def seed_guide(session: Session, created_at: datetime) -> Guide:
+    """RF-0157's guide: the rulebook template (Lab-verified) with the notes that fit Noora's jeans."""
+    rb = get_rulebook()
+    project = rb.projects[d.GUIDE_PROJECT]
+    garment = session.get(Garment, d.ITEMS[d.GUIDE_ITEM][0])
+    assert garment is not None
+    answers = RouteAAnswers.model_validate(d.PROFILES["RF-0157"]["route_a"])
+    notes = {n.step: n.note for n in reversed(notes_for(project, build_profile(rb, garment, answers)))}
+    steps = [
+        {
+            "no": n,
+            "tag": s.tag,
+            "variant": s.variant,
+            "picture": picture_key(rb, s.tag, s.variant),
+            "picture_alt": picture_alt(rb, s.tag, s.variant),
+            "title": s.title,
+            "text": s.text,
+            "done_when": s.done_when,
+            "safety": rb.tags[s.tag].safety,
+            "note": notes.get(n),
+        }
+        for n, s in enumerate(project.steps, start=1)
+    ]
+    return Guide(
+        id=1,
+        item_id=d.GUIDE_ITEM,
+        title=project.title,
+        steps=steps,
+        label=GuideLabel.lab_verified,
+        rulebook_version=rb.version,
+        created_at=created_at,
+    )
 
 
 def _made_by(item: Item, names: dict[int, str]) -> str:
@@ -108,7 +146,7 @@ def reset_and_seed(session: Session, now: datetime | None = None) -> dict[str, i
         session.add(items[iid])
     session.flush()
 
-    session.add(Guide(id=1, item_id=d.GUIDE_ITEM, title=d.GUIDE_TITLE, steps=d.GUIDE_STEPS, created_at=ago(2)))
+    session.add(seed_guide(session, ago(2)))
     for n, step_no in enumerate(d.GUIDE_STEPS_DONE, start=1):
         session.add(StepProgress(id=n, item_id=d.GUIDE_ITEM, step_no=step_no, done_at=ago(1.5 - n * 0.2)))
 

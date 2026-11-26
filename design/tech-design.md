@@ -4,15 +4,15 @@ Nov 25, 2026 · @Nobin · Draft for review
 
 ## Goal and scope
 
-In 48 hours we ship one working web app that turns the 15 v2 mockup screens ([App Mockups v2](https://claude.ai/artifact/H6e8FF445UAYLf35x9Wb8p)) into a single connected product with two roles, member and Lab staff, and one real AI step: photo in, guided upcycle plan out. The software has to win rubric criteria 3 (community utility) and 4 (visual appeal and interactivity), and support 5 (engineering quality and safety), so judges must be able to click through it without hitting a dead button.
+In 48 hours we ship one working web app that turns the 15 v2 mockup screens ([App Mockups v2](https://claude.ai/artifact/H6e8FF445UAYLf35x9Wb8p)) into a single connected product with two roles, member and Lab staff, and one real AI step: answers in, guided upcycle plan out. The software has to win rubric criteria 3 (community utility) and 4 (visual appeal and interactivity), and support 5 (engineering quality and safety), so judges must be able to click through it without hitting a dead button.
 
 **The demo must prove:**
 
-1. A photo of a real garment gets a real AI analysis and 3 matching projects from the curated library.
+1. A real garment's answers get a real AI guide: up to 3 options built from the rulebook, with a picture for every step.
 2. One action ripples across roles: approving an item in Quality check makes it appear in the Marketplace; a sale updates the maker's Earnings with the correct split.
 3. It runs reliably at the booth: works offline from cache, resets to a clean seed in one click.
 
-**In scope:** the 15 v2 screens (member app and Lab console), sign-up and sign-in with two roles enforced on the server, shared state across screens, the AI scan with fallbacks, cart and checkout with simulated payment, split logic, staff-only reset, synthetic seed data that is consistent across every screen.
+**In scope:** the 15 v2 screens (member app and Lab console), sign-up and sign-in with two roles enforced on the server, shared state across screens, the AI guide with fallbacks, cart and checkout with simulated payment, split logic, staff-only reset, synthetic seed data that is consistent across every screen.
 
 **Out of scope for the demo:** real payment gateway, real payouts to banks, password reset and email verification, multiple staff accounts or staff sign-up, model fine-tuning, notifications, shipping integration.
 
@@ -61,135 +61,165 @@ In 48 hours we ship one working web app that turns the 15 v2 mockup screens ([Ap
 
 &#91;embedded content: System architecture · 3 tiers + AI fallback chain\]
 
-The browser talks only to FastAPI. FastAPI owns the database, the curated library, the matching and the money splits. Model calls happen only inside the AI scan, and each step in the chain is tried only when the one before it fails, so a scan always returns.
+The browser talks only to FastAPI. FastAPI owns the database, the curated library, the matching and the money splits. Model calls happen only inside the AI guide (text only), and each step in the chain is tried only when the one before it fails, so a scan always returns.
 
-## AI suggestion engine
+## Guidance module (Route A: make it yourself)
 
-**Decision: no fine-tuning. Use a free-tier vision LLM to read the photo, then match against our curated library in plain Python, then let the LLM add notes to the library steps without changing them.** This is what the brief already promised ("picks from known, real projects and does not invent steps"). It is also the only option that fits 48 hours with no GPU and no labelled dataset.
+**Decision (26 Nov): text-only. The user's answers and a slice of the rulebook go into one prompt; one model call returns a fully structured guide; the backend validates it and attaches the pictures.** The photo is stored and shown on the item, but not sent to the model. This keeps answers predictable, uses the large free text quotas, and needs no vision model. No fine-tuning: the rulebook carries the knowledge.
 
-### Why not fine-tune a vision model
+**Core principle: transformation.** Every guide must end in something new, designed and sellable in our marketplace. A plain repair is never an outcome: nobody buys a fixed T-shirt online. If something is fixed, the fix itself becomes the design. Three approaches, in priority order:
 
-- We have no labelled garment photos, and labelling a few hundred would take the whole 2 days.
-- Training needs a GPU and serving a custom model needs a paid host. Free hosts sleep or run out of memory.
-- The hard part of the demo is not recognising "denim jeans, torn knee". Current vision LLMs already do that zero-shot. The hard part is giving steps that are safe and real, which the library solves.
-- **Jury answer:** every scan and every Lab QC decision is stored. That becomes a labelled dataset, and a small fine-tuned classifier can replace step A later with the same interface.
+| Approach | Priority | When | Example |
+| --- | --- | --- | --- |
+| Repurpose | 1 (main) | Enough good fabric: make a new product from it | Jeans legs into a tote |
+| Re-style | 2 | The member wants to wear it again: the garment itself becomes a designed piece | Sashiko-mended jeans, appliqué over a stain, a cropped boxy shirt |
+| Reuse scraps | 3 (last resort) | Only small clean pieces are left | Scrunchies, T-shirt yarn mat, patchwork |
 
-### The pipeline: 3 steps, at most 2 model calls
+The source of truth for content is the rulebook folder (`claude/rulebook/` in the project, `backend/app/rulebook/` in the repo): `approaches.json`, `fabrics.json`, `tags.json`, `projects.json`, `sample_cases.json` and `prompt.md`. This section describes the method; those files hold the data and the exact prompt.
 
-1. **Prepare (browser).** Resize the photo to 768 px long side, JPEG \~100 KB. Send it with the garment type, description and "what's wrong" chips the user picked.
-2. **A — Read the garment (vision LLM call).** The model returns strict JSON validated by Pydantic: `garment_type` (enum), `material` (enum), `colour`, `condition` (good / worn / damaged), `defects[]`, `usable_parts[]` (e.g. legs, back pockets, waistband), `confidence`. Enums come from the library vocabulary, so the output always maps to something we can match.
-3. **B — Match (plain Python, no AI).** Score every library project: garment type and material fit, required parts present, no blocking defect, skill level. Return the top 3. Deterministic, testable, instant. This is what the "3 projects match" line on the scan screen shows.
-4. **C — Personalise (text LLM call, only when a project is picked).** Optional. Rule-based notes come first (see Intake and guided steps); then the model gets the steps plus the garment profile JSON. The model may only return a short `note` per existing step id ("cut 5 cm above the torn knee") and a one-line intro. Code checks the step ids match; anything else is dropped and the library steps show unchanged.
+&#91;embedded content: Guide request pipeline · 1 model call, 4-step fallback\]
 
-### Providers and fallbacks (the scan must never fail at the booth)
+### How one guide request works
 
-| Order | Source | When it is used |
-| --- | --- | --- |
-| 1 | Gemini Flash family (Google AI Studio free key), JSON response schema | Default for steps A and C |
-| 2 | Groq free plan, `qwen/qwen3.8-27b` (vision + JSON mode) | Gemini returns 429, error or takes > 8 s |
-| 3 | Response cache keyed by image hash | Same photo scanned before; pre-warmed for the 4–5 garments we bring to the booth |
-| 4 | Rules on the user's own form input | No network at all: garment type + chips map straight to step B |
+1. **Collect:** the shared intake from Home plus the Route A questions (see Intake below).
+2. **Prepare (code, no AI):** normalise the answers into a garment profile; look up the fabric notes; pick the approach by rule; shortlist up to 5 rulebook projects that fit (type, fabric, size, tools, skill); pick the 1–2 closest sample cases; list the allowed step tags.
+3. **Cache:** the same profile and rulebook version return the saved result with no model call.
+4. **One model call:** the fixed system prompt plus this garment's profile and the rulebook slice from step 2. The model returns JSON in the fixed output format.
+5. **Validate (code):** schema, tags and variants exist, 3–10 steps per option, tools from the allowed list, text lengths. The backend adds each step's picture and safety line. Invalid output goes to the next model.
+6. **Respond:** up to 3 options, each labelled. The member picks one and it is saved (frozen) as their guide.
 
-The response says which source answered, and the scan readout prints it in DM Mono (`model: gemini-flash · 1.4 s` or `source: cache`). That is honest and it doubles as a talking point.
+### Models and fallbacks (all text-to-text, free tier)
 
-Free-tier limits are per project and change often, so check the current numbers on the AI Studio and Groq limits pages when creating the keys ([Gemini rate limits](https://aistudio.google.com/docs/rate-limits), [Groq rate limits](https://console.groq.com/docs/rate-limits)). At one or two calls per scan we need only a few dozen requests on demo day.
+| Order | Model | Free limits seen 26 Nov | Notes |
+| --- | --- | --- | --- |
+| 1 | Gemini 3.5 Flash Lite (`gemini-3.5-flash-lite`) | 15 per min, 500 per day | Strict JSON schema mode. Main model |
+| 2 | Gemma 4 31B (same Google key) | 30 per min, 14,400 per day, but 16K tokens per min | JSON by prompt plus our validator; a \~4K-token request allows about 4 per minute |
+| 3 | A Groq text model (confirm on the Groq limits page) | Groq free plan | A different provider, so one outage doesn't stop us |
+| 4 | Rulebook only | Unlimited, offline | The best shortlisted project's template steps, no tailoring |
 
-### Prompt rules (system prompt for step A, summarised)
+Model names live in `.env` (`GUIDE_MODELS`), so they change without code changes. Timeout 10 s per model. The response records which source answered, and the screen shows it in DM Mono (`source: gemini-3.5-flash-lite · 1.2 s`).
 
-- You are the scanner of a textile upcycling station. Describe only what is visible.
-- Answer with JSON matching the schema. Use only the listed enum values; if unsure use `other` and lower `confidence`.
-- Never suggest projects, steps or measurements in this step.
-- If the image is not a textile, return `garment_type: "not_textile"`. The UI then asks for another photo.
+### Labels the member sees
 
-Step C's prompt adds: do not add, remove or reorder steps; no new tools; notes under 25 words; safety tips only from the step's own text.
-
-### Rulebook (hybrid model, fixed pipeline)
-
-**Decision (25 Nov): the rulebook decides, code matches, the LLM only writes the words for this garment.** The pipeline is fixed; the rulebook's exact contents are finalised with the designer before that module is built.
-
-The rulebook is a spreadsheet with 4 tabs, loaded into the database by the seed script:
-
-| Tab | One row | Used for |
-| --- | --- | --- |
-| Fabrics | denim: heavy, frays, no stretch | Fabric properties the user never has to enter |
-| Approach rules | damage = major AND area = large → Repurpose | Picks the approach (Refresh, Repair, Rework, Repurpose, Reuse scraps); first match wins |
-| Techniques | cut\_panel: template text, tools, safety line, picture | Reusable step blocks, one still illustration each |
-| Projects | Tote: approach Repurpose, large area, steps cut\_panel → pin → stitch → strap, variants | The options shown to the user |
-
-**Who does what:** Python code filters the rows with the garment profile and builds the step skeleton. The LLM gets only those rows plus the profile and rewrites each step for the real garment. A validator checks it kept the same steps and tools; otherwise the template text is shown. With no matching row, the LLM composes a plan from catalogue techniques only, labelled "AI draft".
-
-## Intake and guided steps
-
-**Decision: before the scan the user answers 5 quick tap questions, so matching runs on facts they confirmed. The AI fills gaps and checks the photo. Guided steps come from the library, with notes picked by rules from the user's answers.** About 20 seconds of tapping makes the whole flow predictable and the demo repeatable.
-
-&#91;embedded content: Intake to guided steps · 8 stages\]
-
-The AI touches only the scan, and optionally one note per step. Everything else is rules on the garment profile, so the same garment always gives the same guide.
-
-### Intake questions
-
-| # | Question | Input | Options | Used for |
-| --- | --- | --- | --- | --- |
-| 1 | What is it? | One choice, required | Jeans · Trousers · T-shirt · Shirt · Flannel shirt · Sweater / knit · Jacket · Dress / skirt · Bedding, curtain or fabric piece · Other | Which projects apply |
-| 2 | Main fabric | One choice | Denim · Cotton jersey · Woven cotton · Flannel · Wool / knit · Corduroy · Linen · Synthetic · Not sure | Fabric fit; "Not sure" lets the scan decide |
-| 3 | What's wrong with it? | Several | Hole or tear · Stain · Faded · Doesn't fit · Out of style · Broken zip or button · Pilled or stretched · Nothing, just unused | Defects |
-| 4 | Where? (only after hole, tear or stain) | Several | Knees / lower legs · Seat · Sleeves / elbows · Collar / neck · Front / body · Hem / cuffs | Which parts are still usable |
-| 5 | Your setup (asked only after choosing Route A; remembered per user) | 3 small choices | Sewing machine: yes / no · Skill: first time / some sewing / confident · Time: under 1 h / an afternoon / a weekend | Filters projects, swaps in hand-sewing steps |
-| — | Anything else? | Optional text, 200 characters | Free text | Shown to the Lab; passed to the AI as context |
-
-Photos: one required, the whole garment laid flat; one optional close-up of the damage. On a phone the button opens the camera.
-
-**One upload for all three routes (decided 25 Nov).** Home asks the photo, garment type, fabric, what's wrong and where, size and a short note before the route is chosen. Route B uses them so the Lab knows what is arriving and can decide to make it or post a challenge. Route C pre-fills the challenge card from them. Route A adds the setup questions and the AI scan. The AI scan runs only in Route A for now, to save free-tier quota.
-
-### Who decides what
-
-- The user's answers win. The AI never silently overrides them.
-- "Not sure" or a skipped question takes the scan's value, labelled "from scan".
-- If the scan disagrees on type or fabric with confidence of at least 0.8, the user sees one question: "The scan sees corduroy. Keep denim or switch?"
-- The scan adds what users can't easily say: colour, pattern, condition, usable parts, and damage it can see (added to theirs, never removed).
-- Not a textile, or too blurry: ask for another photo.
-
-The result is one **garment profile** (type, fabric, colour, condition, defects with location, usable parts, setup, source of each field). Everything after this reads only the profile.
-
-### Matching rules
-
-**Hard filters, project removed:** garment type not accepted · a required part is damaged (back-pocket organiser needs an undamaged seat) · needs a machine and the user has none, unless the project has a hand-sewing version · level more than one step above the user's skill.
-
-**Score out of 100:** garment type 30 · fabric fit 25 · uses the undamaged parts 20 · fits the time available 15 · Lab demand 10 (categories the marketplace is short of). Top 3 are shown with reason chips ("uses both legs", "no machine", "about 45 min"). With no match, the screen goes straight to the route choice: hand it to the Lab or post a challenge.
-
-### Library step format
-
-Every step in the library has the same fields, written by us, so measurements and safety advice are never generated.
-
-| Field | Example (jeans-leg tote, step 3) |
+| Label | When |
 | --- | --- |
-| title | Cut the legs |
-| do | Lay one leg flat and cut straight across 35 cm up from the hem. Repeat on the other leg. |
-| diagram | `cut-legs` (SVG from the mockup pattern sheet) |
-| tools | Fabric scissors, chalk, tape measure |
-| minutes | 10 |
-| done\_when | Two tubes of the same length |
-| safety | Cut away from the hand holding the fabric |
-| notes\_if | `damage: knees` → "Stop 3 cm below the hole; a shorter bag is fine." · `fabric: stretch` → "Pin before cutting; stretch denim shifts." |
-| by\_hand | No machine: back-stitch by hand, 5 mm stitches (used when setup says no machine) |
+| Lab-verified | Rulebook template steps (rulebook-only fallback) |
+| Lab method, tailored | The model followed a rulebook project and adapted the text to this garment |
+| AI suggestion | The model proposed a custom idea (`project_id: custom`); still only catalogue tags; shown with "Ask the Lab if unsure" |
 
-### How a guide is put together
+### When nothing fits
 
-1. Load the project's steps from the library.
-2. Add every `notes_if` note whose condition matches the profile. This is plain code, so the same garment always gives the same guide.
-3. If the user has no machine, swap in the `by_hand` text.
-4. Optional AI touch: a one-line intro and at most one extra note for steps that got no rule note. Off with `AI_NOTES=off` for a fully fixed booth demo.
+If no project fits and every model fails, the screen says: "No guide for this one yet. Hand it to the Lab, post it as a challenge, or be the first to work it out and help grow our upcycling library." For now the last part leads to Route C.
 
-### Guided-step screen
+### Later: community method library (not in this build)
 
-- Step list with done and current states, 7-segment progress, as in the mockup.
-- Main panel: title, diagram, instruction, tools, minutes, safety tip.
-- Notes for this garment appear in an orange tag: "Because your jeans have a hole at the knee…".
-- "Done when…" is a checkbox. **Mark done** unlocks when it is ticked, the same pattern as the QC checklist.
-- Progress is saved on the server, so the user can leave and continue on another device.
-- Finish: optional photo of the result, then Send to the Lab to sell, or Keep it.
+Members share their own methods: photos, description, steps using the same tags, and the finished piece. The Lab reviews them; approved ones appear in a browsable catalogue and become new rulebook sample cases. Planned after the guidance module is deployed and tested.
 
-**Authoring scope for 48 hours:** the 3 projects on the scan screen (jeans-leg tote, back-pocket organiser, patch cushion) get full steps, notes and diagrams. The other library projects get short step lists without diagrams.
+### Intake: what we ask and what we keep
+
+The shared questions on Home serve all three routes: Route B uses them so the Lab knows what is arriving, Route C pre-fills the challenge card. Route A adds four questions. Only the basics get their own columns; everything else is kept as JSON with the request, with no new columns.
+
+| Question | Asked | Options | Stored in |
+| --- | --- | --- | --- |
+| Photo | Home | 1 required (whole garment laid flat), 1 optional close-up | Supabase Storage, `garments.photo_path` |
+| What is it? | Home | Jeans · Trousers · T-shirt · Shirt · Sweater / knit · Jacket · Dress / skirt · Towel, bedding or curtain · Other | `garments.type` |
+| Main fabric | Home | Denim · Cotton jersey · Woven cotton · Flannel · Wool / knit · Corduroy · Linen · Synthetic · Not sure | `garments.fabric` |
+| Size | Home | Kids · Adult S–M · Adult L–XL · Large flat piece | `garments.size` |
+| Condition | Home | Like new · Worn · Damaged | `garments.profile` |
+| What's wrong? | Home | Hole or tear · Stain · Faded · Doesn't fit · Out of style · Broken zip or button · Pilled or stretched · Nothing, just unused | `garments.issues` |
+| Where, and how big? (after hole, tear or stain) | Home | Where: knees / lower legs · seat · sleeves / elbows · collar · body · hem. How big: small (coin) · medium (palm) · large or torn apart | `garments.profile` |
+| Anything else? | Home | Free text, 200 characters | `garments.description` |
+| What would you like to make? | Route A | Something for home · A bag or accessory · Wear it again (re-styled) · Surprise me | Guide request only |
+| Tools at hand | Route A | Scissors · Needle and thread · Sewing machine · Iron · Fabric glue · Safety pins | Guide request only |
+| Skill | Route A | First time · Some sewing · Confident | Guide request only |
+| Time | Route A | Under 1 h · An afternoon · A weekend | Guide request only |
+
+### Rulebook: what it contains
+
+The rulebook is versioned JSON files in the repo (`backend/app/rulebook/`, with a `version` field), loaded at startup and edited with the designer. No database tables: simpler than the earlier spreadsheet plan, and every change is reviewable in Git.
+
+| Part | Each entry has | Example |
+| --- | --- | --- |
+| Fabrics | weight, frays, stretch, handling tips, good uses | Denim: heavy, frays, no stretch; heavy needle; good for bags and aprons |
+| Approaches and rules | approach, conditions when it applies, goal | Repurpose: damaged or out of style, size medium or larger → make something new from the good parts |
+| Projects | name, approach, fits (types, fabrics, minimum size), level, minutes, tools, template steps (tags + text), result | Jeans-leg tote: repurpose, jeans or trousers, beginner, 90 min |
+| Step tags | tag, variants, picture, tools, safety line | See the step tags table |
+| Sample cases | a garment profile and the ideal guide for it, written by us | "Jeans, torn knee, adult L" → tote, 7 steps; used as worked examples in the prompt |
+
+Approach rules (first match wins): only small clean pieces left → **Reuse scraps**; the member wants to wear it again → **Re-style**; otherwise → **Repurpose**. Usable area comes from the size, one level smaller when the damage is large. The shortlist takes up to 5 projects, primary approach first plus at most one from another approach. **Rulebook v1 (drafted 26 Nov, to review with the designer):** 9 fabrics, 3 approaches, 17 projects with template steps and price ranges, 18 step tags, 9 sample cases.
+
+### Step tags and pictures
+
+Every step the model writes carries one `tag` and an optional `variant` from this list; the model cannot use anything else. The frontend shows the matching picture with the step text on top. Pictures are simple SVG illustrations with one small CSS motion (for example scissors moving along a dashed line), still when reduced motion is on. The safety line for each tag comes from the rulebook and is added by the backend, never written by the model.
+
+| Tag | Variants | The picture shows |
+| --- | --- | --- |
+| prepare | wash, flatten | the garment laid flat |
+| measure | — | a tape measure along an edge |
+| mark | line, around\_damage, pattern | a chalk line; a dashed circle around a hole; a traced template |
+| cut | straight, curve, circle, around\_damage, strips | scissors following a dashed line of that shape |
+| unpick | — | a seam ripper opening a seam |
+| pin | — | pins along an edge |
+| stitch\_hand | running, back, whip, blanket | needle, thread and that stitch pattern |
+| stitch\_machine | straight, zigzag | a presser foot over a seam |
+| hem | fold, double\_fold | an edge folded over and pressed |
+| join | sides, base, panels | pieces joined with a seam line |
+| patch | outside, inside | a patch over or behind a hole |
+| decorate | sashiko, embroidery, applique, fabric\_paint | the decorative finish that makes a re-style |
+| knot | fringe, tie | strips tied in knots (no sewing) |
+| braid | yarn, plait | strips twisted into yarn or a braid |
+| attach | strap, button, elastic, zip | the part joined to the edge |
+| fill | — | stuffing going into a shape |
+| press | — | an iron over fabric |
+| finish | trim, turn\_out, photo | threads snipped; turned right side out; the finished piece framed |
+
+### The prompt
+
+The system prompt is fixed in code (`backend/app/guide/prompt.py`). In short:
+
+- Your job is transformation: every guide ends in something new, designed and sellable.
+- Prefer the shortlisted rulebook projects and adapt them to this garment; repurpose first, then re-style, then reuse scraps.
+- Never output a plain repair; if something is fixed, the fix becomes the design.
+- A custom idea only when nothing fits, still a real transformation, only with the allowed tags and the member's tools.
+- Work around the damage; beginner-friendly steps with one tag each; relative measures; safe methods; no safety lines (the system adds them); JSON only.
+
+The user message carries the garment profile and the rulebook slice: fabric notes, approach, shortlisted projects with their template steps, 1–2 sample cases, the allowed tags and tools.
+
+### Output format (validated by the backend)
+
+```json
+{
+  "approach": "repurpose",
+  "summary": "Large tear at the knee; plenty of good fabric above it.",
+  "options": [
+    {
+      "project_id": "jeans_leg_tote",
+      "title": "Jeans-leg tote",
+      "why": "Uses both upper legs above the tear.",
+      "level": "beginner", "minutes": 90,
+      "tools": ["scissors", "needle_thread", "pins"],
+      "steps": [
+        {"tag": "mark", "variant": "line", "title": "Mark the cut line",
+         "text": "Draw a chalk line across both legs just above the tear.",
+         "done_when": "Both legs are marked at the same height"},
+        {"tag": "cut", "variant": "straight", "title": "Cut the leg tubes",
+         "text": "Cut along the chalk lines and keep the upper parts.",
+         "done_when": "You have two tubes of equal length"}
+      ]
+    }
+  ]
+}
+```
+
+The backend adds each step's picture and safety line and each option's label. `project_id: "custom"` makes an option an AI suggestion.
+
+### Storage, API and screen
+
+- `scans` becomes the guide-request log: inputs, source, model, latency, result. It doubles as the cache.
+- `guides` stores the chosen option, frozen, with `rulebook_version`; `step_progress` as before.
+- `POST /api/garments/{id}/guide-options` {Route A answers} → approach, summary, up to 3 labelled options, source.
+- `POST /api/items` {garment\_id, route: diy, option} → the item with its frozen guide. `GET /api/items/{id}/guide`, step done and submit as before.
+- Guided-step screen as in the mockup: step list and progress, the tag's picture with the step text on top, tools, safety line, a "Done when…" checkbox that unlocks Mark done, progress saved on the server, finish with Send to the Lab or Keep it.
 
 ## Data model and database
 
@@ -206,11 +236,11 @@ Every step in the library has the same fields, written by us, so measurements an
 | Table | Key fields | Notes |
 | --- | --- | --- |
 | users | id, name, email, password\_hash, role (member / lab), created\_at | 1 seeded Lab admin + 5 seeded member personas; sign-up creates members only |
-| fabrics, approach\_rules, techniques, projects | see Rulebook | Loaded from the rulebook spreadsheet; `rulebook_version` on each guide |
+| (rulebook) | see Rulebook | No tables: JSON files in `backend/app/rulebook/`, loaded at startup; `rulebook_version` on each guide |
 | garments | id (RF-0157), owner\_id, type, issues, description, photo\_path (Supabase Storage), profile (JSON) | One per upload; profile = answers + scan merged |
-| scans | id, garment\_id, source, model, image\_hash, result (JSON), latency\_ms | Also the AI cache and the future training set |
+| scans | id, garment\_id, inputs (JSON), input\_hash, source, model, result (JSON), latency\_ms | Guide-request log and cache (same input\_hash + rulebook version = no model call). `inputs` and `input_hash` are added to an existing database by `ensure_columns()` at startup (non-destructive `ADD COLUMN`); the old `image_hash` column stays unused |
 | items | id, garment\_id, project\_id, route (diy / lab / challenge), maker\_id, donor\_id, status | Status: making → qc\_waiting → returned or listed → sold; Lab can set refine |
-| guides, step\_progress | item\_id, steps (JSON, frozen), label (lab\_verified / ai\_draft); step\_no, done\_at | A guide is saved once and never silently regenerated |
+| guides, step\_progress | item\_id, steps (JSON, frozen), label (lab\_verified / lab\_tailored / ai\_suggestion); step\_no, done\_at | A guide is saved once and never silently regenerated; a Route A item can only go to QC when every step is done |
 | drop\_offs | code (4K7Q), garment\_id, route (lab / challenge), status (waiting / received), received\_by | Routes B and C; the Lab receives them in Overview |
 | challenges | id (CH-031), item\_id, level, tools, est\_earning\_cents, status, claimed\_by, claimed\_at, expires\_at | Status: open / claimed / submitted / lab / withdrawn / expired; only open and claimed show on the public board |
 | qc\_reviews | id, item\_id, reviewer\_id, checklist (JSON), decision, feedback | Approve only when all 4 checks are true (enforced in the API) |
@@ -229,18 +259,18 @@ REST under `/api`, JSON in and out, `Authorization: Bearer <JWT>` on every route
 | --- | --- |
 | Sign in / create account | `POST /api/auth/register` (member only) · `POST /api/auth/login` · `GET /api/auth/me` · `GET /api/health` |
 | Home: give a garment | `POST /api/garments` (photo + answers) · `GET /api/me/items?limit=3` |
-| Route A: scan + options | `POST /api/garments/{id}/scan` → profile, approach, up to 3 options, source · `POST /api/items` {garment\_id, project\_id, route: diy} |
-| Route A: guided steps | `GET /api/items/{id}/guide` · `POST /api/items/{id}/steps/{n}/done` · `POST /api/items/{id}/submit` (to QC) |
+| Route A: questions + options | `GET /api/me/route-a-answers` (the member's last setup, remembered) · `POST /api/garments/{id}/guide-options` {goal, tools, skill, time} → profile, approach, up to 3 options, source, `scan_id` (throttled to one request per garment every 5 s) · `POST /api/items` {garment\_id, route: diy, scan\_id, option\_index} (the server takes the option from its own log, never from the client) |
+| Route A: guided steps | `GET /api/items/{id}/guide` · `POST` / `DELETE /api/items/{id}/steps/{n}/done` (done / undo) · `POST /api/items/{id}/result-photo` (optional; QC and the listing prefer it) · `POST /api/items/{id}/finish` {choice: sell / keep} (sell needs every step done, else 409) |
 | Route B: hand it to the Lab | `POST /api/items` {route: lab} → drop-off code |
 | Route C: post a challenge | `POST /api/items` {route: challenge, title, level, tools, notes} → draft challenge + drop-off code |
 | Challenge board | `GET /api/challenges?level=&no_machine=` (open only) · `POST /api/challenges/{id}/claim` · `POST /api/challenges/{id}/submit` |
 | Marketplace | `GET /api/listings?made_by=&category=` (live only) |
 | Cart and checkout | `POST /api/orders` {listing\_ids, delivery} → order marked paid (simulated), listings set to sold, ledger rows written |
 | My profile | `GET /api/me/items` (with status trail and QC feedback) · `GET /api/me/earnings` · `POST /api/me/payouts` |
-| Lab: overview | `GET /api/lab/overview?period=` · `GET /api/lab/drop-offs` · `POST /api/lab/drop-offs/{code}/receive` {decision: make / challenge} · `GET /api/lab/payouts?status=requested` · `POST /api/lab/payouts/{id}/pay` · `POST /api/lab/reset` |
-| Lab: quality check | `GET /api/lab/qc` (with the project's suggested price) · `GET /api/lab/qc/stats` (pending, approved today, returned today) · `POST /api/lab/qc/{item_id}` {checklist, decision: approve / return / refine, feedback, price_cents} → approve requires `price_cents` (the QC screen pre-fills the suggestion) and creates the listing |
+| Lab: overview | `GET /api/lab/overview?period=` · `GET /api/lab/drop-offs` · `POST /api/lab/drop-offs/{code}/receive` {decision: make / challenge} · `POST /api/lab/reset` |
+| Lab: quality check | `GET /api/lab/qc` (with the project's suggested price from `projects.json`) · `GET /api/lab/qc/stats` (pending, approved today, returned today) · `POST /api/lab/qc/{item_id}` {checklist, decision: approve / return / refine, feedback, price\_cents} → approve requires `price_cents` (the QC screen pre-fills the suggestion) and creates the listing |
 | Lab: challenges | `GET /api/lab/challenges?status=` · `GET /api/lab/garments/available?for=challenge|listing` (garments the Lab can use) · `POST /api/lab/challenges` (new) · `POST /api/lab/challenges/{id}/take` · `/withdraw` · `/reopen` · `/extend` |
-| Lab: marketplace | `GET /api/lab/listings` (all statuses) · `PATCH /api/lab/listings/{id}` {status: live / hidden and/or price_cents} · `DELETE /api/lab/listings/{id}` · `POST /api/lab/listings` (Lab-made product) |
+| Lab: marketplace | `GET /api/lab/listings` (all statuses) · `PATCH /api/lab/listings/{id}` {status: live / hidden and/or price\_cents} · `DELETE /api/lab/listings/{id}` · `POST /api/lab/listings` (Lab-made product) |
 
 **Only the Lab sets prices.** Prices are set when the Lab approves a piece in QC and can only be changed by the Lab afterwards. Every member endpoint rejects a price-like field (`price`, `price_cents`, …) with `422` instead of ignoring it.
 
@@ -300,7 +330,8 @@ refashion-lab/
       routers/            # auth, me, garments, items, challenges, listings, orders, lab/*
       auth.py             # bcrypt, JWT, require_role("lab")
       services/
-        ai/               # providers (gemini, groq), cache, prompts, schema
+        guide/            # prompt, providers (gemini, gemma, groq), cache, validator
+      rulebook/           # versioned JSON: fabrics, approaches, projects, tags, sample cases
         matching.py       # step B, deterministic
         splits.py         # money split, pure function
       seed/               # users (+ admin from .env), rulebook, garments, listings, challenges, orders
@@ -333,13 +364,13 @@ The AI scan and the cross-screen state go in early, so whatever slips is polish 
 1. **M0 — Setup (done 25 Nov, commit d4bb963).** Repo, Poetry FastAPI backend with health check, Vite React 18 frontend showing "Station online", tests passing.
 2. **M1a — Backend foundation (2 h).** Tables created on Supabase from the SQLModel models (tests on SQLite), authentication and role-based access as above, split function with tests, consistent synthetic seed incl. the admin account, staff-only reset.
 3. **M1b — Upload and routes B and C (2 h).** Photo to Supabase Storage + intake details, Route B drop-off code, Route C challenge, challenge board and claims, marketplace, checkout, My profile, Lab QC, challenge and marketplace management endpoints, cross-role tests.
-4. **M3 — Frontend shell (2 h).** Tokens, sign-in with the Member / Lab staff toggle, sign-up, route guards, member and Lab app bars, API client, toast. After login, route by the account's role from the server (`user.role` / `/api/auth/me`), not by the tab used. A reset response with `session_cleared: true` signs the user out.
+4. **M3 — Frontend shell (2 h).** Tokens, sign-in with the Member / Lab staff toggle, sign-up, route guards, member and Lab app bars, API client, toast.
 
 **Day 2 (Thu–Fri)**
 
 5. **M4 — Member screens (3 h).** Home with upload and the 3 routes, drop-off code, post a challenge, challenge board, marketplace, cart and simulated checkout, My profile. Route A shows "Guided steps coming soon" until M2. Cards without a photo show a fabric swatch the API derives from the garment (`swatch`). Mockup-only buttons with no server action are left out: "Mark as dropped off (demo)" (only the Lab desk receives), "Edit the post" and "Replay checkout".
 6. **M5 — Lab console (3 h).** Overview with drop-off intake and reset, quality check with locked Approve, challenge management, marketplace management. Filled-in gaps from the mockups: an inline receive decision (Route C publishes the member's draft; Route B: make in the Lab or post with title, level, tools), a payout-requests panel, real QC counters, source-garment lists from the API, the Lab-only price field in QC and an inline price edit in the Lab marketplace. Dropped: the mockup's unwired "Add photo" on Lab-made products (the garment's own photo or swatch is used).
-7. **M2 — Route A: AI and guided steps (3 h, moved after the rulebook is agreed with the designer).** Setup questions, rulebook tables and matching, Gemini with JSON schema, Groq fallback, cache, rule-only fallback, writer step with validator, guided-steps screen.
+7. **M2 — Route A: AI and guided steps (3 h, moved after the rulebook is agreed with the designer).** Route A questions, rulebook JSON files, prepare and shortlist, one-call prompt, Flash Lite → Gemma 4 → Groq → rulebook fallback, validator, cache, 18 step-tag SVGs, options and guided-steps screens.
 8. **M6 — Deploy and harden (2 h)** and **M7 — Rehearse (1 h).** Render blueprint, env vars, cold-start screen, phone layout, offline booth run; then the demo script end to end 3 times and code freeze.
 
 | Risk | Fallback |
@@ -356,7 +387,7 @@ The AI scan and the cross-screen state go in early, so whatever slips is polish 
 - [x] Currency EUR, €1.00 material fee, split percentages as in the mockups
 - [x] Auth: member sign-up, one seeded Lab admin, server-enforced roles, no demo shortcuts on screen
 - [x] Screens: the 15 v2 mockups, Lab console separate from member screens, simulated checkout
-- [x] AI: hybrid model (rulebook decides, LLM writes the words); pipeline fixed
-- [ ] Rulebook contents and intake options — to finalise with the designer
+- [x] AI: text-only guide from answers + rulebook, one model call, validated, step pictures by tag (26 Nov)
+- [ ] Rulebook v1 drafted 26 Nov (claude/rulebook/) — review contents and step pictures with the designer
 - [ ] Which 4–5 real garments we bring to the booth (pre-scanned into the cache)
 - [ ] Real logo file (`assets/logo.png`) to replace the stand-in mark

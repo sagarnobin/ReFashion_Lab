@@ -30,6 +30,8 @@ async def create_garment(
     size: Annotated[str | None, Form(max_length=20)] = None,
     issues: Annotated[list[str], Form(max_length=10)] = [],  # noqa: B006
     where: Annotated[list[str], Form(max_length=10)] = [],  # noqa: B006
+    condition: Annotated[str | None, Form(max_length=20)] = None,
+    damage_size: Annotated[str | None, Form(max_length=40)] = None,
     note: Annotated[str, Form(max_length=200)] = "",
 ) -> GarmentOut:
     """Home: one upload for all three routes. The route is chosen next (POST /api/items)."""
@@ -58,7 +60,12 @@ async def create_garment(
             issues=[i.strip()[:40] for i in issues if i.strip()],
             description=note.strip(),
             photo_path=main_path,
-            profile={"where": [w.strip()[:40] for w in where if w.strip()], "photos": photos, "sources": {"type": "user"}},
+            profile={
+                "where": [w.strip()[:40] for w in where if w.strip()],
+                "condition": (condition or "").strip() or None,
+                "damage_size": (damage_size or "").strip() or None,
+                "photos": photos,
+            },
         )
         session.add(garment)
         session.commit()

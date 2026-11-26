@@ -10,8 +10,8 @@ type NavItem = { to: string; label: string; end?: boolean; also?: string[] }
 
 const NAV: Record<Role, NavItem[]> = {
   member: [
-    // The drop-off and post-a-challenge pages belong to "Give a garment" (AppBar.dc.html: active="give").
-    { to: '/', label: 'Give a garment', end: true, also: ['/drop-off/', '/challenge/new'] },
+    // The route pages (scan, guide, drop-off, post a challenge) belong to "Give a garment" (AppBar.dc.html: active="give").
+    { to: '/', label: 'Give a garment', end: true, also: ['/scan/', '/guide/', '/drop-off/', '/challenge/new'] },
     { to: '/challenges', label: 'Challenges' },
     { to: '/market', label: 'Marketplace' },
   ],

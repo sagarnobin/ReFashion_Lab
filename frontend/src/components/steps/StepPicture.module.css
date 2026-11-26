@@ -1,0 +1,288 @@
+/* Step pictures (tags.json picture_rules): flat line drawings on a light grid board, garment in denim blue,
+   one small motion each, still under reduced motion. Colours only via tokens. */
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.g {
+  fill: var(--blue);
+}
+
+.gDark {
+  fill: var(--blue-deep);
+}
+
+.paper {
+  fill: var(--paper-raised);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.sunk {
+  fill: var(--paper-sunk);
+}
+
+.inkFill {
+  fill: var(--ink);
+}
+
+.orangeFill {
+  fill: var(--orange);
+}
+
+.tealFill {
+  fill: var(--teal);
+}
+
+.hole {
+  fill: var(--station);
+  opacity: 0.6;
+}
+
+.line,
+.thin,
+.accent,
+.seam,
+.teal {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.thin {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.accent {
+  stroke: var(--orange);
+  stroke-width: 4;
+}
+
+.teal {
+  stroke: var(--teal);
+  stroke-width: 4;
+}
+
+.seam {
+  stroke: var(--paper);
+  stroke-width: 4;
+}
+
+.dash {
+  stroke-dasharray: 12 9;
+}
+
+.dashSmall {
+  stroke-dasharray: 8 7;
+}
+
+/* ---- the one motion per picture */
+.moveX {
+  animation: moveX 2.4s ease-in-out infinite alternate;
+}
+
+.moveY {
+  animation: moveY 2.4s ease-in-out infinite alternate;
+}
+
+.slideL {
+  animation: slideL 1.8s ease-in-out infinite alternate;
+}
+
+.slideR {
+  animation: slideR 1.8s ease-in-out infinite alternate;
+}
+
+.drop {
+  animation: drop 2.2s ease-in infinite;
+}
+
+.fall {
+  animation: fall 2.6s ease-out infinite;
+}
+
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.8s ease-in-out infinite;
+}
+
+.march {
+  animation: march 1.6s linear infinite;
+}
+
+.pop {
+  animation: pop 2.4s ease-out infinite;
+}
+
+.extend,
+.fold,
+.pulse,
+.sway {
+  transform-box: fill-box;
+}
+
+.extend {
+  transform-origin: left center;
+  animation: extend 2.4s ease-in-out infinite alternate;
+}
+
+.fold {
+  transform-origin: center top;
+  animation: fold 2.4s ease-in-out infinite alternate;
+}
+
+.pulse {
+  transform-origin: center;
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.sway {
+  transform-origin: center top;
+  animation: sway 1.6s ease-in-out infinite alternate;
+}
+
+.steam {
+  animation: steam 2s ease-out infinite;
+}
+
+@keyframes moveX {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+@keyframes moveY {
+  to {
+    transform: translateY(24px);
+  }
+}
+
+@keyframes slideL {
+  to {
+    transform: translateX(-26px);
+  }
+}
+
+@keyframes slideR {
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+  40%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+
+@keyframes pop {
+  0%,
+  20% {
+    opacity: 0.15;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes extend {
+  from {
+    transform: scaleX(0.7);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fold {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pulse {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-22px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg *,
+  .svg {
+    animation: none !important;
+  }
+
+  /* Pictures that only exist mid-motion are shown in their finished state. */
+  .draw {
+    stroke-dashoffset: 0;
+  }
+}

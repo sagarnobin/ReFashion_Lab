@@ -31,7 +31,8 @@ def test_receive_route_c_draft_becomes_challenge(client: TestClient, lab_token: 
     assert res.status_code == 200, res.text
     ch = res.json()["challenge"]
     assert ch["id"] == "CH-032" and ch["title"] == "Flannel shirt into cushion covers"
-    assert ch["status"] == "open" and ch["donor_name"] == "Mari S." and ch["est_earning_cents"] == 700
+    # Cushion cover: rulebook price €10–14 → €12 suggestion → maker 70% of €11.00
+    assert ch["status"] == "open" and ch["donor_name"] == "Mari S." and ch["est_earning_cents"] == 770
     board = {c["id"] for c in client.get("/api/challenges", headers=auth(noora_token)).json()}
     assert "CH-032" in board
 

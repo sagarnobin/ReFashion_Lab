@@ -48,7 +48,12 @@ describe('Post a challenge', () => {
       photo: new File(['x'], 'shirt.jpg', { type: 'image/jpeg' }),
       previewUrl: 'blob:test/preview',
       type: 'Shirt',
+      fabric: 'Flannel',
+      size: 'Adult L–XL',
+      condition: 'Worn',
       issues: ['Stain'],
+      where: ['Sleeves / elbows'],
+      damageSize: 'Small (coin)',
       note: 'Size L, small stain on the cuff',
     })
   }

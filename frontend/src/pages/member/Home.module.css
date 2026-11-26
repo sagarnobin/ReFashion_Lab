@@ -280,8 +280,7 @@
   color: var(--on-dark-mute);
 }
 
-.cta,
-.soon {
+.cta {
   margin-top: auto;
   min-height: 48px;
   display: inline-flex;
@@ -289,9 +288,6 @@
   justify-content: center;
   border-radius: var(--radius-field);
   font: 600 16px var(--font-sans);
-}
-
-.cta {
   border: none;
   cursor: pointer;
 }
@@ -321,10 +317,37 @@
   color: var(--paper);
 }
 
-.soon {
-  border: 1px dashed var(--orange);
-  color: var(--orange);
-  font: 500 14px var(--font-mono);
+.ctaA {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.ctaA:hover:not(:disabled) {
+  background: var(--orange-tint);
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+}
+
+.pair > .block {
+  flex: 1 1 220px;
+}
+
+.where {
+  margin: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.where legend {
+  padding: 0 6px;
 }
 
 /* ---- your garments */

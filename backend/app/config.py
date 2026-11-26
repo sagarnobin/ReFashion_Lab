@@ -24,7 +24,19 @@ class Settings(BaseSettings):
     seed_member_password: str = DEFAULT_PASSWORD
     gemini_api_key: str = ""
     groq_api_key: str = ""
-    ai_notes: str = "on"
+    # Route A guide models, tried in order: "provider:model" (provider = gemini or groq). The rulebook is
+    # always the last fallback. Gemma 4 runs on the Gemini key: add "gemini:<gemma id>" once confirmed.
+    guide_models: str = "gemini:gemini-3.5-flash-lite,groq:openai/gpt-oss-120b"
+    guide_timeout_s: float = 10.0
+
+    @property
+    def guide_model_list(self) -> list[tuple[str, str]]:
+        out = []
+        for spec in self.guide_models.split(","):
+            provider, _, model = spec.strip().partition(":")
+            if provider in {"gemini", "groq"} and model:
+                out.append((provider, model))
+        return out
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     # Photos: Supabase Storage when SUPABASE_URL is set, else this local folder (booth / offline).
     photo_bucket: str = "garment-photos"

@@ -14,6 +14,10 @@ os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 40
 os.environ["ADMIN_EMAIL"] = "lab@test.example"
 os.environ["ADMIN_PASSWORD"] = "test-admin-pass"
 os.environ["SEED_MEMBER_PASSWORD"] = "test-member-pass"
+# No real AI calls in tests: provider HTTP is mocked where a test needs it.
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["GROQ_API_KEY"] = ""
+os.environ["GUIDE_MODELS"] = "gemini:gemini-3.5-flash-lite,gemini:gemma-test,groq:openai/gpt-oss-120b"
 # Photos go to a temp folder, never to Supabase Storage.
 os.environ["SUPABASE_URL"] = ""
 os.environ["PHOTO_DIR"] = str(_TMP / "uploads")
@@ -44,6 +48,9 @@ create_db()
 
 @pytest.fixture(autouse=True)
 def fresh_seed() -> None:
+    from app.routers.guide import _last_model_call
+
+    _last_model_call.clear()  # the guide throttle is per process
     with Session(engine) as session:
         reset_and_seed(session)
 

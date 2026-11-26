@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Iterator
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
 from app import models  # noqa: F401  (registers the tables on SQLModel.metadata)
@@ -46,9 +46,37 @@ def rls_status(eng: Engine) -> dict[str, bool]:
     return {name: found.get(name, False) for name in table_names()}
 
 
+# Columns added after a table first went live: create_all can't alter, so add them in place (never drop).
+ADDED_COLUMNS: dict[str, list[tuple[str, str, bool]]] = {
+    # table: [(column, SQL type, indexed)]
+    "scans": [("inputs", "JSON", False), ("input_hash", "VARCHAR(64)", True)],
+}
+
+
+def ensure_columns(eng: Engine) -> list[str]:
+    """Add any missing ADDED_COLUMNS. Safe to run on every start, on SQLite and Postgres."""
+    added: list[str] = []
+    insp = inspect(eng)
+    with eng.begin() as conn:
+        for table, cols in ADDED_COLUMNS.items():
+            if not insp.has_table(table):
+                continue
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, sql_type, indexed in cols:
+                if name not in have:
+                    conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {sql_type}'))
+                    added.append(f"{table}.{name}")
+                if indexed:
+                    conn.execute(text(f'CREATE INDEX IF NOT EXISTS "ix_{table}_{name}" ON "{table}" ("{name}")'))
+    if added:
+        log.info("Added columns: %s", ", ".join(added))
+    return added
+
+
 def create_db(eng: Engine | None = None) -> None:
     eng = eng or engine
     SQLModel.metadata.create_all(eng)
+    ensure_columns(eng)
     if eng.dialect.name == "postgresql":
         with eng.begin() as conn:
             enable_rls(conn)

@@ -70,6 +70,30 @@
             "description": "Optional close-up of the damage",
             "title": "Closeup"
           },
+          "condition": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "damage_size": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damage Size"
+          },
           "fabric": {
             "anyOf": [
               {
@@ -135,6 +159,21 @@
           "type"
         ],
         "title": "Body_create_garment_api_garments_post",
+        "type": "object"
+      },
+      "Body_result_photo_api_items__item_id__result_photo_post": {
+        "properties": {
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The finished piece (JPEG, PNG or WebP, \u2264 5 MB)",
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo"
+        ],
+        "title": "Body_result_photo_api_items__item_id__result_photo_post",
         "type": "object"
       },
       "ChallengeOut": {
@@ -475,6 +514,24 @@
         "title": "EarningsOut",
         "type": "object"
       },
+      "FinishIn": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "enum": [
+              "sell",
+              "keep"
+            ],
+            "title": "Choice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "FinishIn",
+        "type": "object"
+      },
       "GarmentOut": {
         "properties": {
           "closeup_url": {
@@ -488,10 +545,32 @@
             ],
             "title": "Closeup Url"
           },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "damage_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damage Size"
           },
           "description": {
             "title": "Description",
@@ -573,6 +652,351 @@
         "title": "GarmentOut",
         "type": "object"
       },
+      "GuideOptionOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "label": {
+            "enum": [
+              "lab_verified",
+              "lab_tailored",
+              "ai_suggestion"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "confident"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/GuideStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "why",
+          "level",
+          "minutes",
+          "tools",
+          "label",
+          "label_text",
+          "category",
+          "steps"
+        ],
+        "title": "GuideOptionOut",
+        "type": "object"
+      },
+      "GuideOptionsOut": {
+        "properties": {
+          "approach": {
+            "title": "Approach",
+            "type": "string"
+          },
+          "approach_label": {
+            "title": "Approach Label",
+            "type": "string"
+          },
+          "fabric_notes": {
+            "title": "Fabric Notes",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "no_match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoMatchOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/GuideOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "profile": {
+            "additionalProperties": true,
+            "title": "Profile",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rulebook_version": {
+            "title": "Rulebook Version",
+            "type": "string"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "model",
+              "cache",
+              "rulebook",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "source",
+          "model",
+          "latency_ms",
+          "approach",
+          "approach_label",
+          "reason",
+          "summary",
+          "fabric_notes",
+          "profile",
+          "rulebook_version",
+          "options"
+        ],
+        "title": "GuideOptionsOut",
+        "type": "object"
+      },
+      "GuideStateOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "done": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Done",
+            "type": "array"
+          },
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "garment_id": {
+            "title": "Garment Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "label": {
+            "enum": [
+              "lab_verified",
+              "lab_tailored",
+              "ai_suggestion"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "label_text": {
+            "title": "Label Text",
+            "type": "string"
+          },
+          "result_photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Photo Url"
+          },
+          "rulebook_version": {
+            "title": "Rulebook Version",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/GuideStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "garment_id",
+          "title",
+          "label",
+          "label_text",
+          "rulebook_version",
+          "status",
+          "steps",
+          "done",
+          "current",
+          "finished",
+          "kept",
+          "result_photo_url"
+        ],
+        "title": "GuideStateOut",
+        "type": "object"
+      },
+      "GuideStepOut": {
+        "properties": {
+          "done_when": {
+            "title": "Done When",
+            "type": "string"
+          },
+          "no": {
+            "title": "No",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "picture": {
+            "title": "Picture",
+            "type": "string"
+          },
+          "picture_alt": {
+            "default": "",
+            "title": "Picture Alt",
+            "type": "string"
+          },
+          "safety": {
+            "title": "Safety",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tools": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "no",
+          "tag",
+          "variant",
+          "picture",
+          "title",
+          "text",
+          "done_when",
+          "safety"
+        ],
+        "title": "GuideStepOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -615,6 +1039,19 @@
             "title": "Notes",
             "type": "string"
           },
+          "option_index": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Index"
+          },
           "project": {
             "anyOf": [
               {
@@ -628,6 +1065,17 @@
           },
           "route": {
             "$ref": "#/components/schemas/ItemRoute"
+          },
+          "scan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Id"
           },
           "title": {
             "anyOf": [
@@ -660,12 +1108,27 @@
       "ItemCreateOut": {
         "properties": {
           "drop_off": {
-            "$ref": "#/components/schemas/DropOffOut"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DropOffOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
           }
         },
-        "required": [
-          "drop_off"
-        ],
         "title": "ItemCreateOut",
         "type": "object"
       },
@@ -751,7 +1214,8 @@
             "enum": [
               "Bags",
               "Home",
-              "Accessories"
+              "Accessories",
+              "Clothing"
             ],
             "title": "Category",
             "type": "string"
@@ -1123,6 +1587,27 @@
         "title": "LoginIn",
         "type": "object"
       },
+      "NoMatchOut": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "offer_routes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Offer Routes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "message",
+          "offer_routes"
+        ],
+        "title": "NoMatchOut",
+        "type": "object"
+      },
       "OrderIn": {
         "additionalProperties": false,
         "properties": {
@@ -1439,6 +1924,11 @@
             ],
             "title": "Id"
           },
+          "kept": {
+            "default": false,
+            "title": "Kept",
+            "type": "boolean"
+          },
           "kind": {
             "enum": [
               "item",
@@ -1575,7 +2065,8 @@
                 "enum": [
                   "Bags",
                   "Home",
-                  "Accessories"
+                  "Accessories",
+                  "Clothing"
                 ],
                 "type": "string"
               },
@@ -1943,6 +2434,112 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "RouteAAnswers": {
+        "additionalProperties": false,
+        "description": "The four Route A questions (tech design, Intake). Values are rulebook keys.",
+        "properties": {
+          "goal": {
+            "enum": [
+              "home",
+              "bag_accessory",
+              "wear_again",
+              "surprise"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "skill": {
+            "enum": [
+              "first_time",
+              "some",
+              "confident"
+            ],
+            "title": "Skill",
+            "type": "string"
+          },
+          "time": {
+            "enum": [
+              "under_1h",
+              "afternoon",
+              "weekend"
+            ],
+            "title": "Time",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "enum": [
+                "scissors",
+                "needle_thread",
+                "sewing_machine",
+                "iron",
+                "fabric_glue",
+                "safety_pins"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal",
+          "tools",
+          "skill",
+          "time"
+        ],
+        "title": "RouteAAnswers",
+        "type": "object"
+      },
+      "RouteAAnswersOut": {
+        "properties": {
+          "goal": {
+            "enum": [
+              "home",
+              "bag_accessory",
+              "wear_again",
+              "surprise"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "skill": {
+            "enum": [
+              "first_time",
+              "some",
+              "confident"
+            ],
+            "title": "Skill",
+            "type": "string"
+          },
+          "time": {
+            "enum": [
+              "under_1h",
+              "afternoon",
+              "weekend"
+            ],
+            "title": "Time",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal",
+          "tools",
+          "skill",
+          "time"
+        ],
+        "title": "RouteAAnswersOut",
+        "type": "object"
       },
       "SaleRow": {
         "properties": {
@@ -2527,6 +3124,64 @@
         ]
       }
     },
+    "/api/garments/{garment_id}/guide-options": {
+      "post": {
+        "description": "One guide request: the rulebook slice plus at most one model call per model in the chain.",
+        "operationId": "garment_guide_options_api_garments__garment_id__guide_options_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "garment_id",
+            "required": true,
+            "schema": {
+              "title": "Garment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteAAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Garment Guide Options",
+        "tags": [
+          "route A"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_api_health_get",
@@ -2554,7 +3209,7 @@
     },
     "/api/items": {
       "post": {
-        "description": "Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.\nRoute A (make it yourself) arrives with the guided steps in M2.",
+        "description": "Route A (make it yourself): the chosen guide option becomes the item's frozen guide.\nRoute B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.",
         "operationId": "create_item_api_items_post",
         "requestBody": {
           "content": {
@@ -2596,6 +3251,279 @@
         "summary": "Create Item",
         "tags": [
           "items"
+        ]
+      }
+    },
+    "/api/items/{item_id}/finish": {
+      "post": {
+        "description": "Send to the Lab to sell (every step must be done) or keep it.",
+        "operationId": "finish_api_items__item_id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish",
+        "tags": [
+          "route A"
+        ]
+      }
+    },
+    "/api/items/{item_id}/guide": {
+      "get": {
+        "operationId": "item_guide_api_items__item_id__guide_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Item Guide",
+        "tags": [
+          "route A"
+        ]
+      }
+    },
+    "/api/items/{item_id}/result-photo": {
+      "post": {
+        "description": "Optional photo of the finished piece; QC and the listing show it instead of the garment photo.",
+        "operationId": "result_photo_api_items__item_id__result_photo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_result_photo_api_items__item_id__result_photo_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Result Photo",
+        "tags": [
+          "route A"
+        ]
+      }
+    },
+    "/api/items/{item_id}/steps/{step_no}/done": {
+      "delete": {
+        "operationId": "step_undo_api_items__item_id__steps__step_no__done_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "step_no",
+            "required": true,
+            "schema": {
+              "title": "Step No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Step Undo",
+        "tags": [
+          "route A"
+        ]
+      },
+      "post": {
+        "operationId": "step_done_api_items__item_id__steps__step_no__done_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "step_no",
+            "required": true,
+            "schema": {
+              "title": "Step No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Step Done",
+        "tags": [
+          "route A"
         ]
       }
     },
@@ -3657,7 +4585,8 @@
                   "enum": [
                     "Bags",
                     "Home",
-                    "Accessories"
+                    "Accessories",
+                    "Clothing"
                   ],
                   "type": "string"
                 },
@@ -3978,6 +4907,41 @@
         "summary": "My Payout",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/me/route-a-answers": {
+      "get": {
+        "description": "The member's last Route A answers (goal, tools, skill, time), or null the first time.",
+        "operationId": "my_route_a_answers_api_me_route_a_answers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RouteAAnswersOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response My Route A Answers Api Me Route A Answers Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Route A Answers",
+        "tags": [
+          "route A"
         ]
       }
     },

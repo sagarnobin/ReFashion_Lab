@@ -1,0 +1,102 @@
+{
+  "version": "v1",
+  "principle": "Every guide must end in something new, designed and sellable. A plain repair is never a guide outcome: if the garment is fixed, the fix itself becomes the design.",
+  "approaches": [
+    {
+      "key": "repurpose",
+      "label": "Repurpose",
+      "priority": 1,
+      "goal": "Make a new product from the good parts of the garment.",
+      "examples": ["jeans legs into a tote", "shirt into a cushion cover", "sweater sleeves into mittens"]
+    },
+    {
+      "key": "re_style",
+      "label": "Re-style",
+      "priority": 2,
+      "goal": "Turn the garment itself into a designed, one-of-a-kind piece. Damage, stains or a bad fit become the design: visible mending, appliqué, patchwork, reconstruction.",
+      "examples": ["sashiko-mended jeans", "appliqué over a stain", "oversized shirt reworked into a cropped boxy shirt"],
+      "never": "Never an invisible repair or a plain hem. If the result looks like the original garment fixed, it is not a re-style."
+    },
+    {
+      "key": "reuse_scraps",
+      "label": "Reuse scraps",
+      "priority": 3,
+      "goal": "Only small clean pieces are left: make small products or materials from them.",
+      "examples": ["scrunchies", "fabric yarn for a bath mat", "patchwork panels"]
+    }
+  ],
+  "profile_fields": {
+    "type": ["jeans", "trousers", "tshirt", "shirt", "sweater", "jacket", "dress_skirt", "flat_piece", "other"],
+    "fabric": ["denim", "cotton_jersey", "woven_cotton", "flannel", "wool_knit", "corduroy", "linen", "synthetic", "unknown"],
+    "size": ["kids", "adult_sm", "adult_lxl", "large_flat"],
+    "condition": ["like_new", "worn", "damaged"],
+    "issues": ["hole_tear", "stain", "faded", "doesnt_fit", "out_of_style", "broken_fastener", "pilled_stretched", "nothing"],
+    "damage_where": ["knees_lower_legs", "seat", "sleeves_elbows", "collar", "body", "hem"],
+    "damage_size": ["small", "medium", "large"],
+    "goal": ["home", "bag_accessory", "wear_again", "surprise"],
+    "tools": ["scissors", "needle_thread", "sewing_machine", "iron", "fabric_glue", "safety_pins"],
+    "skill": ["first_time", "some", "confident"],
+    "time": ["under_1h", "afternoon", "weekend"]
+  },
+  "derived": {
+    "usable_area": {
+      "base_by_size": { "kids": "small", "adult_sm": "medium", "adult_lxl": "large", "large_flat": "large" },
+      "minus_one_level_if": "damage_size == large",
+      "levels": ["small", "medium", "large"]
+    },
+    "skill_level": { "first_time": 1, "some": 2, "confident": 3 },
+    "time_minutes_max": { "under_1h": 60, "afternoon": 240, "weekend": 900 }
+  },
+  "rules": [
+    {
+      "order": 1,
+      "when": { "usable_area": "small" },
+      "approach": "reuse_scraps",
+      "reason": "Only small clean pieces are left after the damage."
+    },
+    {
+      "order": 2,
+      "when": { "goal": "wear_again", "type_not_in": ["flat_piece", "other"] },
+      "approach": "re_style",
+      "reason": "You want to wear it again, so the garment itself becomes the new design."
+    },
+    {
+      "order": 3,
+      "when": {},
+      "approach": "repurpose",
+      "reason": "There is enough good fabric to make a new product."
+    }
+  ],
+  "shortlist": {
+    "max_projects": 5,
+    "from_primary_approach_first": true,
+    "allow_from_other_approaches": 1,
+    "hard_filters": [
+      "profile.type is in project.fits.types, or project.fits.types contains \"any\"",
+      "if project.fits.needs_issue is set, the profile has at least one of those issues",
+      "profile.fabric is in project.fits.fabrics, or project.fits.fabrics contains \"any\"",
+      "usable_area is at least project.fits.min_area",
+      "no damage_where value is in project.fits.needs_intact",
+      "every tool in project.tools is in the member's tools, except sewing_machine when the project has a by_hand version",
+      "project.level is at most skill_level + 1"
+    ],
+    "score": {
+      "type_is_first_listed": 30,
+      "fabric_is_ideal": 25,
+      "area_has_room_to_spare": 20,
+      "fits_time": 15,
+      "matches_goal": 10
+    },
+    "goal_to_categories": {
+      "home": ["Home"],
+      "bag_accessory": ["Bags", "Accessories"],
+      "wear_again": ["Clothing"],
+      "surprise": ["Home", "Bags", "Accessories", "Clothing"]
+    },
+    "tie_break": "the category with the fewest live listings in the marketplace"
+  },
+  "no_match": {
+    "message": "No guide for this one yet. Hand it to the Lab, post it as a challenge, or be the first to work it out and help grow our upcycling library.",
+    "offer_routes": ["lab", "challenge"]
+  }
+}

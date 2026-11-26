@@ -86,12 +86,16 @@ class Garment(SQLModel, table=True):
 
 
 class Scan(SQLModel, table=True):
+    """Route A guide-request log; also the cache (same input_hash + rulebook version = no model call)."""
+
     __tablename__ = "scans"
     id: int | None = Field(default=None, primary_key=True)
     garment_id: str = Field(foreign_key="garments.id", index=True)
-    source: str = Field(max_length=20)  # gemini / groq / cache / rules
+    source: str = Field(max_length=20)  # model / cache / rulebook / none
     model: str | None = Field(default=None, max_length=80)
-    image_hash: str | None = Field(default=None, max_length=64, index=True)
+    image_hash: str | None = Field(default=None, max_length=64)  # unused since the text-only design
+    inputs: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON, nullable=True))
+    input_hash: str | None = Field(default=None, max_length=64, index=True)
     result: dict[str, Any] = json_col(dict)
     latency_ms: int = 0
     created_at: datetime = ts()

@@ -29,6 +29,7 @@ export function entry(over: Partial<ProfileEntry> = {}): ProfileEntry {
     price_cents: null,
     photo_url: null,
     swatch: 'denim',
+    kept: false,
     updated_at: NOW,
     ...over,
   }

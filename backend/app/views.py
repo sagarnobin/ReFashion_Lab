@@ -68,6 +68,14 @@ def _name(session: Session, user_id: int | None) -> str | None:
     return user.name if user else None
 
 
+def item_photo_url(g: Garment | None) -> str | None:
+    """A finished piece shows its result photo (Route A) when there is one, else the garment photo."""
+    if g is None:
+        return None
+    photos = (g.profile or {}).get("photos", {})
+    return photo_url(photos.get("result") or g.photo_path)
+
+
 def garment_out(g: Garment) -> GarmentOut:
     photos = g.profile.get("photos", {}) if g.profile else {}
     return GarmentOut(
@@ -78,6 +86,8 @@ def garment_out(g: Garment) -> GarmentOut:
         size=g.size,
         issues=g.issues,
         where=list(g.profile.get("where", [])) if g.profile else [],
+        condition=(g.profile or {}).get("condition"),
+        damage_size=(g.profile or {}).get("damage_size"),
         description=g.description,
         photo_url=photo_url(g.photo_path),
         closeup_url=photo_url(photos.get("closeup")),
@@ -160,7 +170,7 @@ def listing_out(session: Session, lst: Listing) -> ListingOut:
         source_text=lst.source_text,
         status=lst.status,
         just_listed=utcnow() - as_utc(lst.listed_at) < JUST_LISTED,
-        photo_url=photo_url(g.photo_path) if g else None,
+        photo_url=item_photo_url(g),
         swatch=swatch_for(g),
         listed_at=lst.listed_at,
     )
@@ -256,8 +266,9 @@ def profile_entry(session: Session, user: User, item: Item) -> ProfileEntry:
         guide_steps=guide_steps,
         listing_id=listing.id if listing else None,
         price_cents=listing.price_cents if listing else None,
-        photo_url=photo_url(g.photo_path) if g else None,
+        photo_url=item_photo_url(g),
         swatch=swatch_for(g),
+        kept=bool((g.profile or {}).get("kept")) if g else False,
         updated_at=item.updated_at,
     )
 
@@ -403,7 +414,7 @@ def qc_item_out(session: Session, item: Item) -> QCItemOut:
         suggested_price_cents=price,
         suggested_category=category,
         challenge_id=ch.id if ch else None,
-        photo_url=photo_url(g.photo_path) if g else None,
+        photo_url=item_photo_url(g),
         swatch=swatch_for(g),
         last_feedback=last_return.feedback if last_return else None,
         submitted_at=item.updated_at,

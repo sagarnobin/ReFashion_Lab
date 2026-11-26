@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/listings", tags=["marketplace"])
 def marketplace(
     session: SessionDep,
     made_by: Literal["lab", "makers"] | None = None,
-    category: Literal["Bags", "Home", "Accessories"] | None = None,
+    category: Literal["Bags", "Home", "Accessories", "Clothing"] | None = None,
 ) -> list[ListingOut]:
     """Public: live listings only, newest first. No sign-in needed."""
     q = select(Listing).join(Item, col(Item.id) == col(Listing.item_id)).where(Listing.status == ListingStatus.live)

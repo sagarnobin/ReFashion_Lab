@@ -1,0 +1,97 @@
+{
+  "version": "v1",
+  "about": "Worked examples for the prompt (1 or 2 of the closest cases are included per request). Each shows a profile, the ideal choice and how the template text is tailored to that garment. They teach the model the tone and the transformation focus; they are not shown to members.",
+  "cases": [
+    {
+      "id": "case_jeans_knee",
+      "profile": { "type": "jeans", "fabric": "denim", "size": "adult_lxl", "condition": "damaged", "issues": ["hole_tear"], "damage_where": ["knees_lower_legs"], "damage_size": "large", "goal": "bag_accessory", "tools": ["scissors", "needle_thread"], "skill": "first_time", "time": "afternoon" },
+      "approach": "repurpose",
+      "choice": "jeans_leg_tote_sewn",
+      "why": "The upper legs are untouched, and a large tear at the knee is simply cut away.",
+      "tailored_steps": [
+        { "step": 2, "text": "Draw a chalk line across both legs a finger-width above the knee tear." },
+        { "step": 3, "text": "Cut along the line on both legs. Keep the lower left leg, below the tear, for the strap." }
+      ]
+    },
+    {
+      "id": "case_jeans_faded_wear",
+      "profile": { "type": "jeans", "fabric": "denim", "size": "adult_sm", "condition": "worn", "issues": ["faded", "hole_tear"], "damage_where": ["knees_lower_legs"], "damage_size": "small", "goal": "wear_again", "tools": ["scissors", "needle_thread"], "skill": "some", "time": "afternoon" },
+      "approach": "re_style",
+      "choice": "sashiko_mended_jeans",
+      "why": "You want to keep wearing them: the small knee hole becomes the start of a sashiko design.",
+      "tailored_steps": [
+        { "step": 3, "text": "Cut a dark indigo patch so it stands out against the faded denim." },
+        { "step": 5, "text": "Stitch a grid over the knee patch, then add a second smaller grid on the other knee so the design looks balanced." }
+      ]
+    },
+    {
+      "id": "case_flannel_stain",
+      "profile": { "type": "shirt", "fabric": "flannel", "size": "adult_lxl", "condition": "worn", "issues": ["stain"], "damage_where": ["body"], "damage_size": "medium", "goal": "home", "tools": ["scissors", "needle_thread"], "skill": "first_time", "time": "afternoon" },
+      "approach": "repurpose",
+      "choice": "envelope_cushion_cover",
+      "why": "Plenty of soft flannel around the stain, and the button band makes a ready-made back opening.",
+      "tailored_steps": [
+        { "step": 3, "text": "Mark the front square on the back of the shirt, where there is no stain, and centre the button band on the back pieces." },
+        { "step": 5, "text": "The button band is already finished: button it up and skip this hem." }
+      ]
+    },
+    {
+      "id": "case_tshirt_stretched",
+      "profile": { "type": "tshirt", "fabric": "cotton_jersey", "size": "adult_sm", "condition": "worn", "issues": ["pilled_stretched", "out_of_style"], "damage_where": [], "damage_size": null, "goal": "bag_accessory", "tools": ["scissors"], "skill": "first_time", "time": "under_1h" },
+      "approach": "repurpose",
+      "choice": "tshirt_tote_nosew",
+      "why": "Only scissors and under an hour: a stretched T-shirt makes a stretchy, no-sew shopping bag.",
+      "tailored_steps": [
+        { "step": 4, "text": "The hem is stretched, so cut it off first, then cut the fringe from fresh fabric just above it." }
+      ]
+    },
+    {
+      "id": "case_sweater_elbows",
+      "profile": { "type": "sweater", "fabric": "wool_knit", "size": "adult_sm", "condition": "damaged", "issues": ["hole_tear", "pilled_stretched"], "damage_where": ["sleeves_elbows"], "damage_size": "small", "goal": "surprise", "tools": ["scissors", "needle_thread"], "skill": "some", "time": "under_1h" },
+      "approach": "repurpose",
+      "choice": "sleeve_mittens",
+      "why": "The lower sleeves and ribbed cuffs are still good, and the holes are only at the elbows.",
+      "tailored_steps": [
+        { "step": 2, "text": "Trace the mitten with the wrist on the cuff and the top well below the elbow holes." }
+      ]
+    },
+    {
+      "id": "case_shirt_too_big",
+      "profile": { "type": "shirt", "fabric": "woven_cotton", "size": "adult_lxl", "condition": "like_new", "issues": ["doesnt_fit", "out_of_style"], "damage_where": [], "damage_size": null, "goal": "wear_again", "tools": ["scissors", "needle_thread", "sewing_machine"], "skill": "some", "time": "afternoon" },
+      "approach": "re_style",
+      "choice": "cropped_reworked_shirt",
+      "why": "Too big and dated, but in good condition: cropping it boxy with a contrast band makes it a new design.",
+      "tailored_steps": [
+        { "step": 4, "text": "Use a scrap in a strong colour for the band; the cut-off shirt hem is too plain for the contrast." }
+      ]
+    },
+    {
+      "id": "case_kids_tshirt_torn",
+      "profile": { "type": "tshirt", "fabric": "cotton_jersey", "size": "kids", "condition": "damaged", "issues": ["hole_tear", "stain"], "damage_where": ["body"], "damage_size": "large", "goal": "surprise", "tools": ["scissors", "needle_thread", "safety_pins"], "skill": "first_time", "time": "under_1h" },
+      "approach": "reuse_scraps",
+      "choice": "scrunchie_set",
+      "why": "A small shirt with a big tear leaves only short clean pieces: perfect for scrunchies.",
+      "tailored_steps": [
+        { "step": 1, "text": "Cut the strips from the sleeves and the back, away from the tear and the stain; make them a little narrower than usual." }
+      ]
+    },
+    {
+      "id": "case_linen_curtain_faded",
+      "profile": { "type": "flat_piece", "fabric": "linen", "size": "large_flat", "condition": "worn", "issues": ["faded"], "damage_where": [], "damage_size": null, "goal": "bag_accessory", "tools": ["scissors", "needle_thread", "safety_pins"], "skill": "first_time", "time": "afternoon" },
+      "approach": "repurpose",
+      "choice": "produce_bag",
+      "why": "A large faded linen curtain makes several light produce bags in a soft natural tone.",
+      "tailored_steps": [
+        { "step": 2, "text": "Cut four rectangles side by side across the curtain; one curtain makes a set of four bags." }
+      ]
+    },
+    {
+      "id": "case_no_fit",
+      "profile": { "type": "other", "fabric": "synthetic", "size": "kids", "condition": "damaged", "issues": ["hole_tear"], "damage_where": ["body"], "damage_size": "large", "goal": "home", "tools": ["scissors"], "skill": "first_time", "time": "under_1h" },
+      "approach": "reuse_scraps",
+      "choice": null,
+      "why": "Too little clean fabric and too few tools for any project in the rulebook.",
+      "expected": "No rulebook project fits. Return at most one custom option (project_id \"custom\") that is a real transformation using only scissors and catalogue tags, for example strips cut and knotted into a small trivet; or return no options, and the screen shows the no_match message. Never a plain repair."
+    }
+  ]
+}

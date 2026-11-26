@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useEarnings, useMyItems, useRequestPayout, useSubmitItem } from '../../api/hooks'
 import type { EarningsOut, ProfileEntry } from '../../api/types'
 import { initials } from '../../components/AppBar'
@@ -8,6 +8,7 @@ import { SplitBar, SplitLegend } from '../../components/SplitBar'
 import { StatusChip } from '../../components/StatusChip'
 import { StatusTrail } from '../../components/StatusTrail'
 import { Swatch } from '../../components/Swatch'
+import { isGuided } from '../../lib/guideText'
 import { eur } from '../../lib/money'
 import { useSession } from '../../state/session'
 import styles from './Profile.module.css'
@@ -23,6 +24,7 @@ function entryKey(e: ProfileEntry): string {
 }
 
 function routeLine(e: ProfileEntry): string {
+  if (e.kept) return 'Kept by you'
   if (e.kind === 'item' && e.status === 'making' && e.guide_step && e.guide_steps)
     return `${e.route_text} · step ${e.guide_step} of ${e.guide_steps}`
   if (e.kind === 'drop_off') return `${e.route_text} · code ${e.code}`
@@ -39,11 +41,21 @@ function ItemDetail({ e }: { e: ProfileEntry }) {
         {e.title}
       </h2>
       <span className={styles.detailRoute}>{routeLine(e)}</span>
-      <StatusTrail trail={e.trail} returned={returned} />
+      {!e.kept && <StatusTrail trail={e.trail} returned={returned} />}
+      {isGuided(e) && e.status === 'making' && (
+        <Link to={`/guide/${e.id}`} className={styles.resubmit}>
+          Continue guided steps
+        </Link>
+      )}
       {returned && e.feedback && (
         <div className={styles.feedback}>
           <strong>Feedback from the Lab</strong>
           <p>{e.feedback}</p>
+          {isGuided(e) ? (
+            <Link to={`/guide/${e.id}`} className={styles.resubmit}>
+              Open the guided steps
+            </Link>
+          ) : null}
           {e.role === 'maker' && e.id !== null && (
             <button
               type="button"
@@ -93,7 +105,7 @@ function ItemsTab() {
                   <span className={styles.listTitle}>{e.title}</span>
                   <span className={styles.listRoute}>{routeLine(e)}</span>
                 </span>
-                <StatusChip status={e.status} />
+                <StatusChip status={e.kept ? 'kept' : e.status} />
               </button>
             </li>
           )

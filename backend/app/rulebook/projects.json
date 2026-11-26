@@ -1,0 +1,418 @@
+{
+  "version": "v1",
+  "about": "Template projects. Steps use only tags from tags.json. Measures are relative unless a size really matters. Tools listed are the member-facing tools; the station's basic kit (pins, chalk, tape measure, thimble, seam ripper) is always assumed. by_hand: true means a sewing machine is optional; each stitch_machine step then has a hand alternative in its text.",
+  "projects": [
+    {
+      "key": "jeans_leg_tote_sewn",
+      "title": "Jeans-leg tote, hand-sewn",
+      "approach": "repurpose",
+      "category": "Bags",
+      "price_eur": [12, 16],
+      "level": 1,
+      "minutes": 120,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["jeans", "trousers"], "fabrics": ["denim", "corduroy", "woven_cotton"], "min_area": "medium", "needs_intact": ["seat"] },
+      "result": "A sturdy tote bag from the upper legs, with a strap cut from the lower leg.",
+      "steps": [
+        { "tag": "prepare", "variant": "wash", "title": "Prepare the jeans", "text": "Wash and dry the jeans, then lay them flat and smooth out the creases.", "done_when": "The jeans are clean, dry and flat" },
+        { "tag": "mark", "variant": "line", "title": "Mark the cut line", "text": "Draw a straight chalk line across each leg, just above any damage.", "done_when": "Both legs are marked at the same height" },
+        { "tag": "cut", "variant": "straight", "title": "Cut the leg tubes", "text": "Cut along the chalk line on both legs. Keep the upper parts; save the lower legs for the strap.", "done_when": "You have two tubes of equal length" },
+        { "tag": "join", "variant": "base", "title": "Close the bottom", "text": "Turn one tube inside out and back-stitch the bottom edge closed, a finger-width from the edge.", "done_when": "The bottom seam holds when you pull it" },
+        { "tag": "stitch_hand", "variant": "back", "title": "Box the corners", "text": "Flatten each bottom corner into a triangle and stitch straight across it to give the bag a flat base.", "done_when": "The bag stands with a flat base" },
+        { "tag": "attach", "variant": "strap", "title": "Add the strap", "text": "Cut a strip from a lower leg, fold it in half lengthwise and stitch both ends inside the top edge.", "done_when": "The strap carries a full bag without pulling loose" },
+        { "tag": "finish", "variant": "turn_out", "title": "Finish and photograph", "text": "Trim loose threads, turn the bag right side out, press it and take a photo.", "done_when": "The bag is neat and photographed" }
+      ],
+      "notes_if": [
+        { "when": { "damage_where": "knees_lower_legs" }, "step": 2, "note": "Mark both legs a finger-width above the tear so no frayed threads end up in the bag." },
+        { "when": { "fabric": "denim" }, "step": 4, "note": "Denim is thick: sew through two layers at a time and use a thimble." },
+        { "when": { "size": "kids" }, "step": 3, "note": "Kids' legs make a small tote: perfect as a lunch or library bag." }
+      ]
+    },
+    {
+      "key": "jeans_leg_tote_knotted",
+      "title": "Jeans-leg tote, no-sew knotted",
+      "approach": "repurpose",
+      "category": "Bags",
+      "price_eur": [10, 13],
+      "level": 1,
+      "minutes": 45,
+      "tools": ["scissors"],
+      "by_hand": false,
+      "fits": { "types": ["jeans", "trousers"], "fabrics": ["denim", "corduroy", "woven_cotton", "cotton_jersey"], "min_area": "medium", "needs_intact": ["seat"] },
+      "result": "A no-sew tote closed with a knotted fringe at the bottom.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Lay the jeans flat", "text": "Lay the jeans flat on the table with the legs straight.", "done_when": "The legs lie flat without folds" },
+        { "tag": "mark", "variant": "line", "title": "Mark the bag height", "text": "Draw a chalk line across both legs where the bag should end, above any damage.", "done_when": "Both legs are marked at the same height" },
+        { "tag": "cut", "variant": "straight", "title": "Cut the legs off", "text": "Cut along the line through both layers of each leg. Keep the lower legs for the strap.", "done_when": "You have two open tubes" },
+        { "tag": "cut", "variant": "strips", "title": "Cut the fringe", "text": "Cut strips a finger-width wide and a hand-length deep along the bottom edge of each tube, through both layers.", "done_when": "The bottom edge is a row of strips" },
+        { "tag": "knot", "variant": "fringe", "title": "Knot the bottom closed", "text": "Tie each front strip to the back strip below it with a double knot, then knot neighbouring pairs to close the gaps.", "done_when": "Nothing falls through the bottom" },
+        { "tag": "knot", "variant": "tie", "title": "Make the strap", "text": "Cut a long strip from a lower leg and tie its ends through two small slits near the top edge.", "done_when": "The strap holds when you lift the bag" },
+        { "tag": "finish", "variant": "photo", "title": "Finish and photograph", "text": "Trim uneven strip ends and take a photo of the finished bag.", "done_when": "The bag is neat and photographed" }
+      ],
+      "notes_if": [
+        { "when": { "damage_where": "knees_lower_legs" }, "step": 2, "note": "Keep the line above the tear; the fringe needs whole fabric to hold a knot." }
+      ]
+    },
+    {
+      "key": "back_pocket_organiser",
+      "title": "Back-pocket wall organiser",
+      "approach": "repurpose",
+      "category": "Home",
+      "price_eur": [8, 12],
+      "level": 1,
+      "minutes": 90,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["jeans", "trousers"], "fabrics": ["denim", "corduroy"], "min_area": "medium", "needs_intact": ["seat"] },
+      "result": "A hanging organiser with the original back pockets as storage pockets.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Lay the jeans flat", "text": "Lay the jeans face down so both back pockets are on top.", "done_when": "Both back pockets are flat and visible" },
+        { "tag": "cut", "variant": "around_damage", "title": "Cut out the pockets", "text": "Cut around each back pocket, leaving a finger-width of fabric outside the stitching.", "done_when": "You have two pockets with a border" },
+        { "tag": "cut", "variant": "straight", "title": "Cut the backing panel", "text": "Cut a rectangle from a leg, big enough to hold both pockets side by side with a border.", "done_when": "The panel is larger than both pockets together" },
+        { "tag": "pin", "variant": null, "title": "Place the pockets", "text": "Pin the pockets onto the panel, openings facing up, with even gaps.", "done_when": "The pockets sit straight and evenly spaced" },
+        { "tag": "stitch_hand", "variant": "back", "title": "Stitch the pockets on", "text": "Stitch around the sides and bottom of each pocket, leaving the openings free.", "done_when": "The pockets hold when you put a phone in" },
+        { "tag": "hem", "variant": "fold", "title": "Hem and add a loop", "text": "Fold the panel edges in and stitch them down. Sew a loop from a belt loop or scrap at the top.", "done_when": "No raw edges show and the loop holds the panel" },
+        { "tag": "finish", "variant": "photo", "title": "Finish and photograph", "text": "Trim threads, press flat and take a photo hanging on a hook.", "done_when": "The organiser hangs straight and is photographed" }
+      ],
+      "notes_if": []
+    },
+    {
+      "key": "envelope_cushion_cover",
+      "title": "Envelope cushion cover",
+      "approach": "repurpose",
+      "category": "Home",
+      "price_eur": [10, 14],
+      "level": 1,
+      "minutes": 90,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["shirt", "flat_piece", "sweater", "dress_skirt", "jacket"], "fabrics": ["flannel", "woven_cotton", "wool_knit", "linen", "corduroy", "denim"], "min_area": "medium", "needs_intact": [] },
+      "result": "A cushion cover with an overlapping envelope back, no zip needed.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Prepare the fabric", "text": "Wash the garment, open it out flat and smooth it.", "done_when": "The fabric lies flat" },
+        { "tag": "measure", "variant": null, "title": "Measure the cushion", "text": "Measure the cushion and add a finger-width all round for seams.", "done_when": "You know the front size" },
+        { "tag": "mark", "variant": "pattern", "title": "Mark three pieces", "text": "Mark one front square and two back pieces that each cover a bit more than half and overlap in the middle, avoiding damaged areas.", "done_when": "Three pieces are marked on clean fabric" },
+        { "tag": "cut", "variant": "straight", "title": "Cut the pieces", "text": "Cut out the front and the two back pieces.", "done_when": "You have one front and two back pieces" },
+        { "tag": "hem", "variant": "double_fold", "title": "Hem the back openings", "text": "Fold the inner edge of each back piece over twice and stitch it down.", "done_when": "Both overlap edges are neat" },
+        { "tag": "join", "variant": "sides", "title": "Sew it together", "text": "Lay the back pieces on the front, right sides together and overlapping, and stitch all four sides.", "done_when": "All four sides are closed" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out and finish", "text": "Turn the cover right side out through the opening, push out the corners and insert the cushion.", "done_when": "The cushion sits snugly with square corners" }
+      ],
+      "notes_if": [
+        { "when": { "type": "shirt" }, "step": 3, "note": "Use the shirt's button band as the back opening: centre it on the back and you can skip the hems." },
+        { "when": { "fabric": "flannel" }, "step": 3, "note": "Line up the checks on front and back so the pattern runs straight." },
+        { "when": { "fabric": "wool_knit" }, "step": 4, "note": "Stitch along cut knit edges straight away so they don't unravel." }
+      ]
+    },
+    {
+      "key": "denim_work_apron",
+      "title": "Denim work apron",
+      "approach": "repurpose",
+      "category": "Home",
+      "price_eur": [16, 22],
+      "level": 2,
+      "minutes": 180,
+      "tools": ["scissors", "sewing_machine"],
+      "by_hand": true,
+      "fits": { "types": ["jeans", "jacket", "trousers"], "fabrics": ["denim", "corduroy"], "min_area": "large", "needs_intact": ["body"] },
+      "result": "A sturdy workshop apron that keeps the garment's pockets as tool pockets.",
+      "steps": [
+        { "tag": "unpick", "variant": null, "title": "Open the garment", "text": "Unpick the inner leg seams (jeans) or the side seams (jacket) so the fabric opens flat.", "done_when": "The fabric lies flat in one or two large pieces" },
+        { "tag": "mark", "variant": "pattern", "title": "Mark the apron", "text": "Mark the apron shape so the existing pockets sit at hip height.", "done_when": "The shape is marked with pockets in place" },
+        { "tag": "cut", "variant": "curve", "title": "Cut the shape", "text": "Cut out the apron, with curves where the arms go.", "done_when": "The apron shape is cut" },
+        { "tag": "hem", "variant": "double_fold", "title": "Hem the edges", "text": "Fold every raw edge over twice and stitch it down (by hand: small back-stitches).", "done_when": "No raw edges are left" },
+        { "tag": "attach", "variant": "strap", "title": "Add neck and waist ties", "text": "Cut long strips from the leftover fabric, fold and stitch them, then sew one at the neck and one at each side of the waist.", "done_when": "The ties hold when you pull them" },
+        { "tag": "press", "variant": null, "title": "Press", "text": "Press the hems and seams flat.", "done_when": "The apron lies flat" },
+        { "tag": "finish", "variant": "photo", "title": "Finish and photograph", "text": "Trim threads and take a photo of the apron worn or hung up.", "done_when": "The apron is neat and photographed" }
+      ],
+      "notes_if": [
+        { "when": { "type": "jacket" }, "step": 2, "note": "Keep the jacket's chest pocket as a pen pocket at the top of the apron." }
+      ]
+    },
+    {
+      "key": "sleeve_mittens",
+      "title": "Sweater-sleeve mittens",
+      "approach": "repurpose",
+      "category": "Accessories",
+      "price_eur": [10, 14],
+      "level": 1,
+      "minutes": 75,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["sweater"], "fabrics": ["wool_knit"], "min_area": "small", "needs_intact": [] },
+      "result": "Warm mittens with the original ribbed cuff as the wrist.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Lay the sleeve flat", "text": "Lay one sleeve flat with the cuff towards you.", "done_when": "The sleeve lies flat" },
+        { "tag": "mark", "variant": "pattern", "title": "Trace your hand", "text": "Place your hand on the sleeve with the wrist at the cuff and trace a mitten shape a finger-width wider all round.", "done_when": "A mitten outline is marked through both layers" },
+        { "tag": "cut", "variant": "curve", "title": "Cut the mitten", "text": "Cut along the outline through both layers. Repeat on the other sleeve.", "done_when": "You have two mitten shapes" },
+        { "tag": "stitch_hand", "variant": "back", "title": "Sew around", "text": "Turn inside out and stitch around the outline, leaving the cuff open.", "done_when": "The seam holds all round" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out and try on", "text": "Turn the mittens right side out and try them on.", "done_when": "Both mittens fit and nothing unravels" }
+      ],
+      "notes_if": [
+        { "when": { "damage_where": "sleeves_elbows" }, "step": 2, "note": "Only the lower sleeve is needed: keep the outline below the worn elbow." },
+        { "when": { "issues": "pilled_stretched" }, "step": 1, "note": "A sweater that shrank or felted in the wash is ideal: felted wool doesn't unravel." }
+      ]
+    },
+    {
+      "key": "produce_bag",
+      "title": "Drawstring produce bag",
+      "approach": "repurpose",
+      "category": "Bags",
+      "price_eur": [4, 6],
+      "level": 1,
+      "minutes": 45,
+      "tools": ["scissors", "needle_thread", "safety_pins"],
+      "by_hand": true,
+      "fits": { "types": ["shirt", "flat_piece", "dress_skirt"], "fabrics": ["linen", "woven_cotton", "synthetic"], "min_area": "medium", "needs_intact": [] },
+      "result": "A light reusable bag for fruit and vegetables.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Prepare the fabric", "text": "Wash the fabric and smooth it flat.", "done_when": "The fabric lies flat" },
+        { "tag": "cut", "variant": "straight", "title": "Cut a rectangle", "text": "Cut a rectangle twice as wide as the bag, from clean fabric.", "done_when": "One rectangle is cut" },
+        { "tag": "hem", "variant": "double_fold", "title": "Make the top channel", "text": "Fold the top edge over twice, wide enough for a cord, and stitch along the bottom of the fold.", "done_when": "A channel runs along the top" },
+        { "tag": "join", "variant": "sides", "title": "Sew the side and bottom", "text": "Fold right sides together and stitch the side and bottom, stopping below the channel.", "done_when": "The bag is closed except the channel ends" },
+        { "tag": "attach", "variant": "elastic", "title": "Thread the cord", "text": "Pin a safety pin to a cord or fabric strip and push it through the channel.", "done_when": "Pulling the cord closes the bag" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out", "text": "Turn the bag right side out and knot the cord ends.", "done_when": "The bag opens and closes smoothly" }
+      ],
+      "notes_if": [
+        { "when": { "issues": "faded" }, "step": 2, "note": "Faded fabric works well here: it reads as a soft natural tone." }
+      ]
+    },
+    {
+      "key": "tshirt_tote_nosew",
+      "title": "T-shirt tote, no-sew",
+      "approach": "repurpose",
+      "category": "Bags",
+      "price_eur": [6, 9],
+      "level": 1,
+      "minutes": 30,
+      "tools": ["scissors"],
+      "by_hand": false,
+      "fits": { "types": ["tshirt"], "fabrics": ["cotton_jersey"], "min_area": "medium", "needs_intact": ["body"] },
+      "result": "A stretchy shopping bag with the sleeves cut away as handles.",
+      "steps": [
+        { "tag": "prepare", "variant": "flatten", "title": "Lay it flat", "text": "Lay the T-shirt flat, front facing up.", "done_when": "The shirt lies flat" },
+        { "tag": "cut", "variant": "curve", "title": "Cut off the sleeves", "text": "Cut off both sleeves just inside the seams; the shoulders become the handles.", "done_when": "Both sleeves are off" },
+        { "tag": "cut", "variant": "curve", "title": "Open the neckline", "text": "Cut a deeper U-shape around the neckline through both layers.", "done_when": "The bag opening is wide" },
+        { "tag": "cut", "variant": "strips", "title": "Cut the fringe", "text": "Cut strips a finger-width wide and a hand-length deep along the bottom hem, through both layers.", "done_when": "The bottom is a row of strips" },
+        { "tag": "knot", "variant": "fringe", "title": "Knot the bottom", "text": "Tie each front strip to the back strip below it with a double knot, then knot neighbouring pairs to close the gaps.", "done_when": "Nothing falls through the bottom" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out", "text": "Turn the bag inside out so the knots sit inside, then stretch the handles gently.", "done_when": "The bag holds a few items" }
+      ],
+      "notes_if": [
+        { "when": { "issues": "stain" }, "step": 3, "note": "Place the deeper neckline cut so it removes the stain if you can." }
+      ]
+    },
+    {
+      "key": "pencil_roll",
+      "title": "Pencil roll",
+      "approach": "repurpose",
+      "category": "Accessories",
+      "price_eur": [6, 8],
+      "level": 1,
+      "minutes": 75,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["trousers", "jeans", "jacket", "shirt"], "fabrics": ["corduroy", "denim", "woven_cotton", "flannel"], "min_area": "small", "needs_intact": [] },
+      "result": "A roll-up case with stitched slots for pencils or brushes.",
+      "steps": [
+        { "tag": "cut", "variant": "straight", "title": "Cut two panels", "text": "Cut two equal rectangles about two pencils long and three hands wide.", "done_when": "Two matching panels are cut" },
+        { "tag": "cut", "variant": "straight", "title": "Cut the pocket strip", "text": "Cut a strip as wide as the panels and about half a pencil deep.", "done_when": "One pocket strip is cut" },
+        { "tag": "pin", "variant": null, "title": "Place the pocket strip", "text": "Pin the strip along the bottom of one panel.", "done_when": "The strip lines up with the bottom edge" },
+        { "tag": "stitch_hand", "variant": "back", "title": "Stitch the slots", "text": "Stitch straight lines from top to bottom of the strip, a pencil-width apart.", "done_when": "Each slot holds a pencil" },
+        { "tag": "join", "variant": "panels", "title": "Join the panels", "text": "Place the second panel on top, right sides together, and stitch around the edge, leaving a gap; turn out and close the gap.", "done_when": "The roll is closed with neat edges" },
+        { "tag": "attach", "variant": "strap", "title": "Add a tie", "text": "Sew a narrow fabric strip to one side to tie the roll closed.", "done_when": "The roll ties shut" }
+      ],
+      "notes_if": [
+        { "when": { "fabric": "corduroy" }, "step": 1, "note": "Keep the ribs running the same way on both panels." },
+        { "when": { "damage_where": "seat" }, "step": 1, "note": "Cut the panels from the legs and avoid the worn seat." }
+      ]
+    },
+    {
+      "key": "denim_pencil_case",
+      "title": "Zip pencil case",
+      "approach": "repurpose",
+      "category": "Accessories",
+      "price_eur": [7, 10],
+      "level": 2,
+      "minutes": 90,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["jeans", "trousers", "jacket"], "fabrics": ["denim", "corduroy"], "min_area": "small", "needs_intact": [] },
+      "result": "A flat zip pouch that reuses the garment's own fly zip.",
+      "steps": [
+        { "tag": "unpick", "variant": null, "title": "Take out the zip", "text": "Unpick the fly zip from the garment, keeping some fabric on each side.", "done_when": "The zip is free and still works" },
+        { "tag": "cut", "variant": "straight", "title": "Cut two panels", "text": "Cut two rectangles a little longer than the zip.", "done_when": "Two matching panels are cut" },
+        { "tag": "attach", "variant": "zip", "title": "Sew in the zip", "text": "Pin the zip between the top edges of the panels and stitch along both sides.", "done_when": "The zip opens and closes with fabric on both sides" },
+        { "tag": "join", "variant": "sides", "title": "Close the sides", "text": "Open the zip halfway, put the panels right sides together and stitch the other three sides.", "done_when": "Three sides are closed" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out", "text": "Turn the case right side out through the zip and push out the corners.", "done_when": "The case is neat and closes" }
+      ],
+      "notes_if": []
+    },
+    {
+      "key": "sashiko_mended_jeans",
+      "title": "Sashiko-mended jeans",
+      "approach": "re_style",
+      "category": "Clothing",
+      "price_eur": [18, 25],
+      "level": 1,
+      "minutes": 180,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["jeans", "jacket", "trousers"], "fabrics": ["denim", "corduroy", "woven_cotton"], "min_area": "medium", "needs_intact": [], "needs_issue": ["hole_tear", "faded"] },
+      "result": "The same jeans, now a one-of-a-kind piece with decorative Japanese-style patches.",
+      "steps": [
+        { "tag": "prepare", "variant": "wash", "title": "Prepare the jeans", "text": "Wash and dry the jeans and lay them flat.", "done_when": "The jeans are clean and flat" },
+        { "tag": "mark", "variant": "around_damage", "title": "Mark the patch areas", "text": "Mark a rectangle around each hole or worn spot, a finger-width beyond the damage.", "done_when": "Every patch area is marked" },
+        { "tag": "cut", "variant": "straight", "title": "Cut contrast patches", "text": "Cut patches from a scrap in a contrasting colour, slightly larger than each marked area.", "done_when": "Each area has a patch" },
+        { "tag": "patch", "variant": "inside", "title": "Place the patches", "text": "Pin each patch inside the garment, behind its hole.", "done_when": "Patches sit flat behind the holes" },
+        { "tag": "decorate", "variant": "sashiko", "title": "Stitch the sashiko grid", "text": "Sew rows of small, even running stitches in thick light thread across each patch area, then cross them for a grid.", "done_when": "The patch is held by an even stitch pattern" },
+        { "tag": "press", "variant": null, "title": "Press", "text": "Press the patched areas from the back.", "done_when": "The patches lie flat" },
+        { "tag": "finish", "variant": "photo", "title": "Photograph the details", "text": "Trim threads and photograph the jeans with close-ups of the stitching.", "done_when": "The jeans are photographed" }
+      ],
+      "notes_if": [
+        { "when": { "damage_where": "knees_lower_legs" }, "step": 2, "note": "Knees bend: make the stitched area a bit bigger than the hole so it lasts." },
+        { "when": { "issues": "faded" }, "step": 3, "note": "Use a dark indigo or a bright scrap so the patch stands out against faded denim." }
+      ]
+    },
+    {
+      "key": "applique_cover_up",
+      "title": "Appliqué cover-up",
+      "approach": "re_style",
+      "category": "Clothing",
+      "price_eur": [8, 14],
+      "level": 1,
+      "minutes": 75,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["tshirt", "shirt", "sweater", "dress_skirt", "jacket"], "fabrics": ["any"], "min_area": "small", "needs_intact": [], "needs_issue": ["stain", "hole_tear", "faded", "out_of_style"] },
+      "result": "A garment redesigned with fabric shapes stitched over stains or holes.",
+      "steps": [
+        { "tag": "prepare", "variant": "wash", "title": "Prepare the garment", "text": "Wash and dry the garment and lay it flat.", "done_when": "The garment is clean and flat" },
+        { "tag": "mark", "variant": "pattern", "title": "Draw the shapes", "text": "Draw simple shapes (leaves, circles, stars) on scrap fabric, each big enough to cover a stain or hole.", "done_when": "Every damaged spot has a shape" },
+        { "tag": "cut", "variant": "curve", "title": "Cut the shapes", "text": "Cut the shapes out along the lines.", "done_when": "All shapes are cut" },
+        { "tag": "pin", "variant": null, "title": "Place the shapes", "text": "Pin the shapes over the damaged spots; add one or two extra shapes so the design looks intended.", "done_when": "The layout looks balanced" },
+        { "tag": "decorate", "variant": "applique", "title": "Stitch them on", "text": "Stitch around each shape with a blanket stitch in a contrasting thread.", "done_when": "Every shape is stitched down all round" },
+        { "tag": "press", "variant": null, "title": "Press", "text": "Press from the back at the right heat for the fabric.", "done_when": "The shapes lie flat" },
+        { "tag": "finish", "variant": "photo", "title": "Photograph", "text": "Trim threads and photograph the finished design.", "done_when": "The piece is photographed" }
+      ],
+      "notes_if": [
+        { "when": { "fabric": "cotton_jersey" }, "step": 3, "note": "Jersey scraps make good shapes: their edges don't fray." },
+        { "when": { "fabric": "synthetic" }, "step": 6, "note": "Use a low iron setting: synthetics melt." }
+      ]
+    },
+    {
+      "key": "cropped_reworked_shirt",
+      "title": "Cropped boxy shirt with contrast band",
+      "approach": "re_style",
+      "category": "Clothing",
+      "price_eur": [14, 18],
+      "level": 2,
+      "minutes": 150,
+      "tools": ["scissors", "sewing_machine"],
+      "by_hand": true,
+      "fits": { "types": ["shirt"], "fabrics": ["woven_cotton", "flannel", "linen", "denim"], "min_area": "medium", "needs_intact": ["body"], "needs_issue": ["doesnt_fit", "out_of_style", "stain"] },
+      "result": "An oversized or dated shirt reworked into a cropped boxy shirt with a contrast hem band.",
+      "steps": [
+        { "tag": "measure", "variant": null, "title": "Choose the length", "text": "Try the shirt on and decide the new length, around the hip bone for a boxy crop.", "done_when": "You know the new length" },
+        { "tag": "mark", "variant": "line", "title": "Mark the crop line", "text": "Lay the shirt flat, buttoned, and draw a straight line at the new length plus a finger-width.", "done_when": "A straight line runs across front and back" },
+        { "tag": "cut", "variant": "straight", "title": "Cut", "text": "Cut along the line through both layers. Keep the cut-off part for the band.", "done_when": "The shirt is shortened evenly" },
+        { "tag": "cut", "variant": "strips", "title": "Cut the band", "text": "Cut a strip from a contrasting scrap, as long as the hem and two fingers wide.", "done_when": "The band is long enough to go round" },
+        { "tag": "join", "variant": "panels", "title": "Attach the band", "text": "Pin the band to the hem, right sides together, stitch, then fold it over the raw edge and stitch again (by hand: back-stitch).", "done_when": "The hem is finished with the band and no raw edges" },
+        { "tag": "press", "variant": null, "title": "Press", "text": "Press the new hem flat.", "done_when": "The hem lies straight" },
+        { "tag": "finish", "variant": "photo", "title": "Photograph", "text": "Trim threads and photograph the shirt worn or flat.", "done_when": "The shirt is photographed" }
+      ],
+      "notes_if": [
+        { "when": { "issues": "stain" }, "step": 2, "note": "If the stain is low on the shirt, set the crop line above it." },
+        { "when": { "fabric": "flannel" }, "step": 4, "note": "A plain denim or cotton band contrasts well with a check." }
+      ]
+    },
+    {
+      "key": "scrunchie_set",
+      "title": "Scrunchie set of three",
+      "approach": "reuse_scraps",
+      "category": "Accessories",
+      "price_eur": [4, 6],
+      "level": 1,
+      "minutes": 40,
+      "tools": ["scissors", "needle_thread", "safety_pins"],
+      "by_hand": true,
+      "fits": { "types": ["any"], "fabrics": ["woven_cotton", "cotton_jersey", "flannel", "linen", "synthetic", "unknown"], "min_area": "small", "needs_intact": [] },
+      "result": "Three scrunchies from strips of clean fabric.",
+      "steps": [
+        { "tag": "cut", "variant": "strips", "title": "Cut three strips", "text": "Cut three strips about a forearm long and a hand wide from clean fabric.", "done_when": "Three equal strips are cut" },
+        { "tag": "join", "variant": "sides", "title": "Sew each into a tube", "text": "Fold each strip lengthwise, right sides together, and stitch the long edge.", "done_when": "Three tubes are sewn" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn the tubes", "text": "Turn each tube right side out.", "done_when": "All tubes are right side out" },
+        { "tag": "attach", "variant": "elastic", "title": "Thread the elastic", "text": "Pin a safety pin to a short loop of elastic and push it through each tube, then knot the elastic ends.", "done_when": "Each tube gathers on its elastic" },
+        { "tag": "stitch_hand", "variant": "whip", "title": "Close the ring", "text": "Tuck one tube end into the other and stitch it closed.", "done_when": "Each scrunchie is a closed ring" }
+      ],
+      "notes_if": [
+        { "when": { "size": "kids" }, "step": 1, "note": "Kids' garments give short strips: make the scrunchies a little narrower." }
+      ]
+    },
+    {
+      "key": "tshirt_yarn_bath_mat",
+      "title": "T-shirt yarn bath mat",
+      "approach": "reuse_scraps",
+      "category": "Home",
+      "price_eur": [15, 20],
+      "level": 1,
+      "minutes": 480,
+      "tools": ["scissors", "needle_thread"],
+      "by_hand": true,
+      "fits": { "types": ["tshirt"], "fabrics": ["cotton_jersey"], "min_area": "small", "needs_intact": [] },
+      "result": "A soft round mat coiled from plaited T-shirt yarn. Needs about 6 to 9 T-shirts, so it suits a challenge.",
+      "steps": [
+        { "tag": "cut", "variant": "strips", "title": "Cut long strips", "text": "Cut each T-shirt body round and round into one long strip, two fingers wide.", "done_when": "You have several long strips" },
+        { "tag": "braid", "variant": "yarn", "title": "Pull into yarn", "text": "Pull each strip firmly along its length so it curls into round yarn.", "done_when": "All strips have curled" },
+        { "tag": "braid", "variant": "plait", "title": "Plait the yarn", "text": "Plait three yarn strands together, knotting in new strands as each runs out.", "done_when": "You have a long, even plait" },
+        { "tag": "stitch_hand", "variant": "whip", "title": "Coil and stitch", "text": "Coil the plait flat into a round and stitch each new round to the one inside it.", "done_when": "The mat is the size you want and lies flat" },
+        { "tag": "finish", "variant": "trim", "title": "Finish the end", "text": "Tuck the last end under and stitch it down firmly.", "done_when": "No loose ends show" }
+      ],
+      "notes_if": []
+    },
+    {
+      "key": "patchwork_laptop_sleeve",
+      "title": "Patchwork laptop sleeve",
+      "approach": "reuse_scraps",
+      "category": "Bags",
+      "price_eur": [14, 18],
+      "level": 2,
+      "minutes": 180,
+      "tools": ["scissors", "sewing_machine"],
+      "by_hand": true,
+      "fits": { "types": ["any"], "fabrics": ["denim", "corduroy", "woven_cotton", "flannel"], "min_area": "small", "needs_intact": [] },
+      "result": "A padded laptop sleeve made from joined squares of different fabrics.",
+      "steps": [
+        { "tag": "measure", "variant": null, "title": "Measure the laptop", "text": "Measure the laptop and add two finger-widths all round.", "done_when": "You know the panel size" },
+        { "tag": "cut", "variant": "straight", "title": "Cut squares", "text": "Cut equal squares from clean scraps, enough to make two panels.", "done_when": "You have enough squares for two panels" },
+        { "tag": "join", "variant": "panels", "title": "Join the squares", "text": "Stitch the squares into rows, then the rows into two panels (by hand: back-stitch).", "done_when": "Two patchwork panels match the size" },
+        { "tag": "join", "variant": "sides", "title": "Sew the sleeve", "text": "Put the panels right sides together and stitch three sides.", "done_when": "The sleeve is closed on three sides" },
+        { "tag": "hem", "variant": "double_fold", "title": "Hem the opening", "text": "Fold the open edge over twice and stitch it down.", "done_when": "The opening is neat" },
+        { "tag": "attach", "variant": "button", "title": "Add a closure", "text": "Sew a button and a fabric loop at the opening.", "done_when": "The sleeve closes" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out", "text": "Turn right side out and slide the laptop in to check the fit.", "done_when": "The laptop fits snugly" }
+      ],
+      "notes_if": []
+    },
+    {
+      "key": "patchwork_tote",
+      "title": "Patchwork tote",
+      "approach": "reuse_scraps",
+      "category": "Bags",
+      "price_eur": [12, 16],
+      "level": 2,
+      "minutes": 180,
+      "tools": ["scissors", "sewing_machine"],
+      "by_hand": true,
+      "fits": { "types": ["any"], "fabrics": ["denim", "corduroy", "woven_cotton", "flannel", "linen"], "min_area": "small", "needs_intact": [] },
+      "result": "A tote made from squares of several garments, with a strap from the longest scrap.",
+      "steps": [
+        { "tag": "cut", "variant": "straight", "title": "Cut squares", "text": "Cut equal squares from clean scraps, mixing colours and textures.", "done_when": "You have enough squares for two panels" },
+        { "tag": "join", "variant": "panels", "title": "Join the squares", "text": "Stitch the squares into two panels (by hand: back-stitch).", "done_when": "Two matching panels are ready" },
+        { "tag": "join", "variant": "sides", "title": "Sew the bag", "text": "Put the panels right sides together and stitch the sides and bottom.", "done_when": "The bag is closed on three sides" },
+        { "tag": "hem", "variant": "double_fold", "title": "Hem the top", "text": "Fold the top edge over twice and stitch it down.", "done_when": "The top edge is neat" },
+        { "tag": "attach", "variant": "strap", "title": "Add the strap", "text": "Fold and stitch a long scrap into a strap and sew both ends inside the top edge.", "done_when": "The strap holds a full bag" },
+        { "tag": "finish", "variant": "turn_out", "title": "Turn out", "text": "Turn the bag right side out and press it.", "done_when": "The bag is neat and photographed" }
+      ],
+      "notes_if": []
+    }
+  ]
+}

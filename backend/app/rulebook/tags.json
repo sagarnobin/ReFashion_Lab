@@ -1,0 +1,132 @@
+{
+  "version": "v1",
+  "picture_rules": "One SVG per tag, plus one per variant where listed (file name: tag.svg or tag-variant.svg). Flat line illustration in the app palette on a light grid board, garment shown in denim blue as a neutral stand-in. One small CSS motion per picture (described below); no motion when the user prefers reduced motion. The step text is laid over the bottom of the picture, so keep the lower third quiet.",
+  "tags": [
+    {
+      "tag": "prepare",
+      "variants": ["wash", "flatten"],
+      "tools": [],
+      "safety": "Work on a clean, flat table with good light.",
+      "picture": { "wash": "A garment with two small water drops above it; the drops fall slowly.", "flatten": "A garment laid flat with a hand smoothing it; two short lines slide outwards." }
+    },
+    {
+      "tag": "measure",
+      "variants": [],
+      "tools": ["tape_measure"],
+      "safety": "No sharp tools in this step.",
+      "picture": { "default": "A tape measure laid along the edge of a fabric piece; the tape extends a little." }
+    },
+    {
+      "tag": "mark",
+      "variants": ["line", "around_damage", "pattern"],
+      "tools": ["chalk"],
+      "safety": "No sharp tools in this step.",
+      "picture": { "line": "A chalk drawing a straight dashed line across fabric; the line draws itself.", "around_damage": "A dashed circle drawn around a small hole.", "pattern": "A paper template on fabric with its outline traced in chalk." }
+    },
+    {
+      "tag": "cut",
+      "variants": ["straight", "curve", "circle", "around_damage", "strips"],
+      "tools": ["scissors"],
+      "safety": "Cut away from the hand holding the fabric, and keep fingers clear of the blades.",
+      "picture": { "straight": "Scissors following a straight dashed line; the scissors move along it.", "curve": "Scissors following a curved dashed line.", "circle": "Scissors following a dashed circle.", "around_damage": "Scissors cutting a rectangle around a hole, leaving the hole outside.", "strips": "Fabric cut into parallel strips." }
+    },
+    {
+      "tag": "unpick",
+      "variants": [],
+      "tools": ["seam_ripper_or_small_scissors"],
+      "safety": "Point the seam ripper away from you and pull the fabric, not the blade.",
+      "picture": { "default": "A seam ripper opening a few stitches of a seam; stitches pop one by one." }
+    },
+    {
+      "tag": "pin",
+      "variants": [],
+      "tools": ["pins"],
+      "safety": "Put pins in across the edge with the heads facing you, and keep the pin box closed.",
+      "picture": { "default": "Two fabric edges lined up with pins placed across them." }
+    },
+    {
+      "tag": "stitch_hand",
+      "variants": ["running", "back", "whip", "blanket"],
+      "tools": ["needle_thread"],
+      "safety": "Push the needle away from your fingers; use a thimble on thick fabric.",
+      "picture": { "running": "Needle and thread making an even dashed stitch line.", "back": "A solid back-stitch line with the needle coming up ahead.", "whip": "Thread looping over a folded edge.", "blanket": "Decorative looped stitches along a raw edge." }
+    },
+    {
+      "tag": "stitch_machine",
+      "variants": ["straight", "zigzag"],
+      "tools": ["sewing_machine"],
+      "safety": "Keep fingers at least a finger-width from the needle and switch off before changing anything.",
+      "picture": { "straight": "A presser foot moving along a straight seam line.", "zigzag": "A presser foot leaving a zigzag line along an edge." }
+    },
+    {
+      "tag": "hem",
+      "variants": ["fold", "double_fold"],
+      "tools": ["pins", "iron"],
+      "safety": "Let the iron rest on its heel and keep the cord away from the table edge.",
+      "picture": { "fold": "A fabric edge folded over once, pressed flat.", "double_fold": "A fabric edge folded over twice, hiding the raw edge." }
+    },
+    {
+      "tag": "join",
+      "variants": ["sides", "base", "panels"],
+      "tools": ["pins"],
+      "safety": "Keep pins pointing away from you while you sew.",
+      "picture": { "sides": "Two layers placed right sides together with a seam line along both sides.", "base": "A tube with its bottom edge closed by a seam.", "panels": "Several square pieces joined edge to edge into one panel." }
+    },
+    {
+      "tag": "patch",
+      "variants": ["outside", "inside"],
+      "tools": ["pins"],
+      "safety": "No sharp tools in this step beyond pins.",
+      "picture": { "outside": "A contrasting patch placed over a hole on the front.", "inside": "A patch behind a hole, its edge peeking through." }
+    },
+    {
+      "tag": "decorate",
+      "variants": ["sashiko", "embroidery", "applique", "fabric_paint"],
+      "tools": ["needle_thread"],
+      "safety": "Fabric paint: use water-based paint, work with a window open, and keep it away from food.",
+      "picture": { "sashiko": "Rows of small white running stitches over a denim patch in a grid.", "embroidery": "A simple flower stitched in coloured thread.", "applique": "A cut fabric shape stitched onto a garment over a stain.", "fabric_paint": "A brush painting a simple shape on fabric." }
+    },
+    {
+      "tag": "knot",
+      "variants": ["fringe", "tie"],
+      "tools": [],
+      "safety": "No sharp tools in this step.",
+      "picture": { "fringe": "A row of fabric fringe strips tied together in pairs.", "tie": "Two fabric ends tied into a firm knot." }
+    },
+    {
+      "tag": "braid",
+      "variants": ["yarn", "plait"],
+      "tools": [],
+      "safety": "No sharp tools in this step.",
+      "picture": { "yarn": "A jersey strip being pulled so it curls into yarn.", "plait": "Three fabric strips plaited together." }
+    },
+    {
+      "tag": "attach",
+      "variants": ["strap", "button", "elastic", "zip"],
+      "tools": ["needle_thread"],
+      "safety": "Push the needle away from your fingers.",
+      "picture": { "strap": "A fabric strap stitched inside a bag's top edge.", "button": "A button sewn onto a flap.", "elastic": "Elastic being threaded through a fabric tube.", "zip": "A zip pinned along an opening." }
+    },
+    {
+      "tag": "fill",
+      "variants": [],
+      "tools": [],
+      "safety": "No sharp tools in this step.",
+      "picture": { "default": "Soft filling being pushed into a fabric shape." }
+    },
+    {
+      "tag": "press",
+      "variants": [],
+      "tools": ["iron"],
+      "safety": "Use the heat setting for the fabric (low for synthetics), and let the iron cool on its heel.",
+      "picture": { "default": "An iron gliding over a seam with a little steam." }
+    },
+    {
+      "tag": "finish",
+      "variants": ["trim", "turn_out", "photo"],
+      "tools": ["scissors"],
+      "safety": "Snip threads with the scissor tips pointing away from you.",
+      "picture": { "trim": "Loose threads being snipped at a seam.", "turn_out": "A bag turned right side out, corners pushed into shape.", "photo": "A finished piece with a small camera frame around it." }
+    }
+  ]
+}

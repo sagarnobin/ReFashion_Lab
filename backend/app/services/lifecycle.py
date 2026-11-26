@@ -25,6 +25,7 @@ from app.models import (
     Challenge,
     DropOff,
     Garment,
+    Guide,
     Item,
     LedgerEntry,
     Listing,
@@ -32,6 +33,7 @@ from app.models import (
     OrderLine,
     Payout,
     QCReview,
+    StepProgress,
     User,
     as_utc,
     utcnow,
@@ -102,6 +104,12 @@ def submit_item(session: Session, user: User, item: Item) -> Item:
         raise conflict("Only the maker can send this piece for checking")
     if item.status not in (ItemStatus.making, ItemStatus.returned):
         raise conflict("This piece is already with the Lab")
+    guide = session.exec(select(Guide).where(Guide.item_id == item.id)).first()
+    if guide is not None:
+        done = len(session.exec(select(StepProgress).where(StepProgress.item_id == item.id)).all())
+        left = len(guide.steps) - done
+        if left > 0:
+            raise conflict(f"{left} step{'s' if left > 1 else ''} left in the guide")
     if item.route == ItemRoute.challenge:
         ch = challenge_for_item(session, item.id)
         if ch is None or ch.claimed_by != user.id or ch.status not in (ChallengeStatus.claimed, ChallengeStatus.submitted):
@@ -385,7 +393,7 @@ def receive_drop_off(
     project_id = (
         project_id or draft.get("project_id") or projects.CHALLENGE_PROJECT_CHOICES.get(draft.get("project") or "")
     )
-    project = projects.PROJECTS.get(project_id or "")
+    project = projects.project(project_id)
     item = Item(
         garment_id=garment.id,
         project_id=project_id,

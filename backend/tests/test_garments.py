@@ -1,4 +1,4 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
 
 from tests.conftest import JPEG, PNG, auth, upload
 
@@ -82,7 +82,7 @@ def test_route_c_reserves_next_challenge_id(client: TestClient, noora_token: str
     drop = res.json()["drop_off"]
     assert drop["route"] == "challenge"
     assert drop["challenge_id"] == "CH-033"  # CH-032 is the seeded 7RM2 draft
-    assert drop["challenge_draft"]["project_id"] == "envelope_cushion"
+    assert drop["challenge_draft"]["project_id"] == "envelope_cushion_cover"
 
 
 def test_route_c_needs_title_and_level(client: TestClient, noora_token: str) -> None:
@@ -91,10 +91,10 @@ def test_route_c_needs_title_and_level(client: TestClient, noora_token: str) -> 
     assert res.status_code == 422
 
 
-def test_route_a_waits_for_m2(client: TestClient, noora_token: str) -> None:
+def test_route_a_needs_a_chosen_guide_option(client: TestClient, noora_token: str) -> None:
     gid = upload(client, noora_token).json()["id"]
     res = client.post("/api/items", headers=auth(noora_token), json={"garment_id": gid, "route": "diy"})
-    assert res.status_code == 422 and "M2" in res.json()["detail"]
+    assert res.status_code == 422 and "guide options" in res.json()["detail"]
 
 
 def test_one_route_per_garment_and_owner_only(client: TestClient, noora_token: str, elias_token: str) -> None:

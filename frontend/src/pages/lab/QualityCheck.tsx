@@ -17,7 +17,7 @@ const CHECKS = [
   ['clean_safe', 'Clean, pressed and safe to use'],
 ] as const
 type CheckKey = (typeof CHECKS)[number][0]
-const CATEGORIES = ['Bags', 'Home', 'Accessories'] as const
+const CATEGORIES = ['Bags', 'Home', 'Accessories', 'Clothing'] as const
 type Category = (typeof CATEGORIES)[number]
 
 const NO_CHECKS: Record<CheckKey, boolean> = { seams: false, threads: false, matches_guide: false, clean_safe: false }

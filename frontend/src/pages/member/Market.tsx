@@ -14,7 +14,7 @@ const WHO = [
   ['lab', 'Made by the Lab'],
   ['makers', 'Made by makers'],
 ] as const
-const CATEGORIES = ['Bags', 'Home', 'Accessories'] as const
+const CATEGORIES = ['Bags', 'Home', 'Accessories', 'Clothing'] as const
 
 function ProductCard({ l }: { l: ListingOut }) {
   const inCart = useCart((s) => s.ids.includes(l.id))

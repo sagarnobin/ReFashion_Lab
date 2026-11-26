@@ -19,7 +19,7 @@ If they disagree, stop and ask the user. Do not guess.
 - Frontend: React 18 + TypeScript + Vite, React Router, TanStack Query, Zustand, hand-rolled CSS (`src/styles/tokens.css` + CSS modules). No UI kit.
 - Backend: Python 3.11+, FastAPI, SQLModel, Pydantic v2, bcrypt + JWT auth.
 - Database: Postgres on Supabase (photos in Supabase Storage). SQLite for local/offline. Same models for both (generic JSON columns).
-- AI: Gemini (free key) → Groq vision fallback → cache → rules. Rulebook decides; the LLM only writes the words.
+- AI (Route A guide, text-only): one model call along `GUIDE_MODELS` (Gemini Flash Lite → Gemma → Groq) → cache → rulebook-only fallback. The photo is never sent to a model. The rulebook decides; the LLM only writes the words; the backend validates the answer and adds pictures and safety lines.
 - Hosting: Render free (static site + web service). Local dev servers (commands below) are the primary booth demo.
 
 ## Roles and security (must hold everywhere)
@@ -56,3 +56,4 @@ Run from the repo root in PowerShell. Backend uses Poetry; its venv lives in `ba
 - Seed / reset: `cd backend; poetry run python -m app.seed` (creates tables, wipes and reseeds; refuses a remote DB while JWT_SECRET / ADMIN_PASSWORD / SEED_MEMBER_PASSWORD are missing or default). In the app: `POST /api/lab/reset` (Lab only).
 - Tests always run on a temporary SQLite file (`tests/conftest.py`), never on Supabase.
 - Config: both apps read the repo-root `.env` (copy from `.env.example`).
+- Rulebook: `backend/app/rulebook/*.json` + `prompt.md` (owned with the designer). It is validated and loaded at startup, so a bad edit stops the backend and `pytest` with the file and key; restart the backend after editing (uvicorn `--reload` does this for you). Bump `version` in every file together.

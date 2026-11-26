@@ -108,7 +108,7 @@ export type QCBody = {
   decision: 'approve' | 'return' | 'refine'
   feedback: string
   price_cents?: number
-  category?: 'Bags' | 'Home' | 'Accessories'
+  category?: 'Bags' | 'Home' | 'Accessories' | 'Clothing'
 }
 
 /** QC decision; the toast names the maker ("Noora P. sees …"), or the Lab for its own pieces. */
@@ -191,7 +191,7 @@ export const useListingRemove = () =>
 export type LabListingBody = {
   garment_id: string
   title: string
-  category: 'Bags' | 'Home' | 'Accessories'
+  category: 'Bags' | 'Home' | 'Accessories' | 'Clothing'
   price_cents: number
 }
 

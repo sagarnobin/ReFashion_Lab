@@ -8,6 +8,7 @@ const MAP: Record<string, { label: string; tone: string }> = {
   listed: { label: 'Listed', tone: 'teal' },
   sold: { label: 'Sold', tone: 'ink' },
   drop_off: { label: 'Drop off', tone: 'sunk' },
+  kept: { label: 'Kept', tone: 'teal' },
 }
 
 export function statusLabel(status: string): string {

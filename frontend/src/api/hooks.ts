@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { eur } from '../lib/money'
 import { useCart } from '../state/cart'
-import { garmentForm, type GarmentDraft } from '../state/garmentDraft'
+import { garmentForm, type GarmentDraft, type GarmentIntake } from '../state/garmentDraft'
 import { toast } from '../state/toasts'
 import { api } from './client'
 import { ApiError } from './errors'
@@ -15,7 +15,9 @@ import type {
   ProfileEntry,
 } from './types'
 
+// Routes B and C always answer with a drop-off (Route A uses its own hook in guideHooks.ts).
 type ItemCreateOut = { drop_off: DropOffOut }
+type Upload = Pick<GarmentDraft, 'photo'> & Partial<GarmentIntake>
 type PayoutOut = { id: number; amount_cents: number; status: string }
 
 export const keys = {
@@ -65,15 +67,27 @@ export const useDropOff = (code: string) =>
 
 // ---------------------------------------------------------------- mutations
 
-async function uploadGarment(d: Pick<GarmentDraft, 'photo' | 'type' | 'issues' | 'note'>): Promise<GarmentOut> {
+export async function uploadGarment(d: Upload): Promise<GarmentOut> {
   return api.post<GarmentOut>('/api/garments', garmentForm(d))
+}
+
+/** Route B for a garment already uploaded (from the Route A options page). */
+export function useHandToLab() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (garmentId: string) => api.post<ItemCreateOut>('/api/items', { garment_id: garmentId, route: 'lab' }),
+    onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: keys.myItems })
+      toast.success(`Drop-off code ${res.drop_off.code} is ready`)
+    },
+  })
 }
 
 /** Route B: upload, then ask for a drop-off code. */
 export function useGiveToLab() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (d: Pick<GarmentDraft, 'photo' | 'type' | 'issues' | 'note'>) => {
+    mutationFn: async (d: Upload) => {
       const g = await uploadGarment(d)
       return api.post<ItemCreateOut>('/api/items', { garment_id: g.id, route: 'lab' })
     },
@@ -96,9 +110,9 @@ export type ChallengePost = {
 export function usePostChallenge() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ draft, post }: { draft: GarmentDraft; post: ChallengePost }) => {
-      const g = await uploadGarment(draft)
-      return api.post<ItemCreateOut>('/api/items', { garment_id: g.id, route: 'challenge', ...post })
+    mutationFn: async ({ draft, garmentId, post }: { draft?: GarmentDraft; garmentId?: string; post: ChallengePost }) => {
+      const id = garmentId ?? (await uploadGarment(draft!)).id
+      return api.post<ItemCreateOut>('/api/items', { garment_id: id, route: 'challenge', ...post })
     },
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: keys.myItems })

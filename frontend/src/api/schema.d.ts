@@ -152,6 +152,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/garments/{garment_id}/guide-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Garment Guide Options
+         * @description One guide request: the rulebook slice plus at most one model call per model in the chain.
+         */
+        post: operations["garment_guide_options_api_garments__garment_id__guide_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -180,11 +200,86 @@ export interface paths {
         put?: never;
         /**
          * Create Item
-         * @description Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.
-         *     Route A (make it yourself) arrives with the guided steps in M2.
+         * @description Route A (make it yourself): the chosen guide option becomes the item's frozen guide.
+         *     Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.
          */
         post: operations["create_item_api_items_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/items/{item_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish
+         * @description Send to the Lab to sell (every step must be done) or keep it.
+         */
+        post: operations["finish_api_items__item_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/items/{item_id}/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Item Guide */
+        get: operations["item_guide_api_items__item_id__guide_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/items/{item_id}/result-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Result Photo
+         * @description Optional photo of the finished piece; QC and the listing show it instead of the garment photo.
+         */
+        post: operations["result_photo_api_items__item_id__result_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/items/{item_id}/steps/{step_no}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step Done */
+        post: operations["step_done_api_items__item_id__steps__step_no__done_post"];
+        /** Step Undo */
+        delete: operations["step_undo_api_items__item_id__steps__step_no__done_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -691,6 +786,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/route-a-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Route A Answers
+         * @description The member's last Route A answers (goal, tools, skill, time), or null the first time.
+         */
+        get: operations["my_route_a_answers_api_me_route_a_answers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders": {
         parameters: {
             query?: never;
@@ -742,6 +857,10 @@ export interface components {
              * @description Optional close-up of the damage
              */
             closeup?: string | null;
+            /** Condition */
+            condition?: string | null;
+            /** Damage Size */
+            damage_size?: string | null;
             /** Fabric */
             fabric?: string | null;
             /**
@@ -768,6 +887,14 @@ export interface components {
              * @default []
              */
             where: string[];
+        };
+        /** Body_result_photo_api_items__item_id__result_photo_post */
+        Body_result_photo_api_items__item_id__result_photo_post: {
+            /**
+             * Photo
+             * @description The finished piece (JPEG, PNG or WebP, ≤ 5 MB)
+             */
+            photo: string;
         };
         /** ChallengeOut */
         ChallengeOut: {
@@ -889,15 +1016,27 @@ export interface components {
             /** Waiting Items */
             waiting_items: number;
         };
+        /** FinishIn */
+        FinishIn: {
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "sell" | "keep";
+        };
         /** GarmentOut */
         GarmentOut: {
             /** Closeup Url */
             closeup_url: string | null;
+            /** Condition */
+            condition?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Damage Size */
+            damage_size?: string | null;
             /** Description */
             description: string;
             /** Fabric */
@@ -917,6 +1056,130 @@ export interface components {
             /** Where */
             where: string[];
         };
+        /** GuideOptionOut */
+        GuideOptionOut: {
+            /** Category */
+            category: string | null;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lab_verified" | "lab_tailored" | "ai_suggestion";
+            /** Label Text */
+            label_text: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "confident";
+            /** Minutes */
+            minutes: number;
+            /** Project Id */
+            project_id: string;
+            /** Steps */
+            steps: components["schemas"]["GuideStepOut"][];
+            /** Title */
+            title: string;
+            /** Tools */
+            tools: string[];
+            /** Why */
+            why: string;
+        };
+        /** GuideOptionsOut */
+        GuideOptionsOut: {
+            /** Approach */
+            approach: string;
+            /** Approach Label */
+            approach_label: string;
+            /** Fabric Notes */
+            fabric_notes: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Model */
+            model: string | null;
+            no_match?: components["schemas"]["NoMatchOut"] | null;
+            /** Options */
+            options: components["schemas"]["GuideOptionOut"][];
+            /** Profile */
+            profile: {
+                [key: string]: unknown;
+            };
+            /** Reason */
+            reason: string;
+            /** Rulebook Version */
+            rulebook_version: string;
+            /** Scan Id */
+            scan_id: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model" | "cache" | "rulebook" | "none";
+            /** Summary */
+            summary: string;
+        };
+        /** GuideStateOut */
+        GuideStateOut: {
+            /** Current */
+            current: number;
+            /** Done */
+            done: number[];
+            /** Finished */
+            finished: boolean;
+            /** Garment Id */
+            garment_id: string;
+            /** Item Id */
+            item_id: number;
+            /** Kept */
+            kept: boolean;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lab_verified" | "lab_tailored" | "ai_suggestion";
+            /** Label Text */
+            label_text: string;
+            /** Result Photo Url */
+            result_photo_url: string | null;
+            /** Rulebook Version */
+            rulebook_version: string;
+            status: components["schemas"]["ItemStatus"];
+            /** Steps */
+            steps: components["schemas"]["GuideStepOut"][];
+            /** Title */
+            title: string;
+        };
+        /** GuideStepOut */
+        GuideStepOut: {
+            /** Done When */
+            done_when: string;
+            /** No */
+            no: number;
+            /** Note */
+            note?: string | null;
+            /** Picture */
+            picture: string;
+            /**
+             * Picture Alt
+             * @default
+             */
+            picture_alt: string;
+            /** Safety */
+            safety: string;
+            /** Tag */
+            tag: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /**
+             * Tools
+             * @default []
+             */
+            tools: string[];
+            /** Variant */
+            variant: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -933,9 +1196,13 @@ export interface components {
              * @default
              */
             notes: string;
+            /** Option Index */
+            option_index?: number | null;
             /** Project */
             project?: string | null;
             route: components["schemas"]["ItemRoute"];
+            /** Scan Id */
+            scan_id?: number | null;
             /** Title */
             title?: string | null;
             /** Tools */
@@ -943,7 +1210,9 @@ export interface components {
         };
         /** ItemCreateOut */
         ItemCreateOut: {
-            drop_off: components["schemas"]["DropOffOut"];
+            drop_off?: components["schemas"]["DropOffOut"] | null;
+            /** Item Id */
+            item_id?: number | null;
         };
         /**
          * ItemRoute
@@ -983,7 +1252,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "Bags" | "Home" | "Accessories";
+            category: "Bags" | "Home" | "Accessories" | "Clothing";
             /** Garment Id */
             garment_id: string;
             /** Price Cents */
@@ -1118,6 +1387,13 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** NoMatchOut */
+        NoMatchOut: {
+            /** Message */
+            message: string;
+            /** Offer Routes */
+            offer_routes: string[];
+        };
         /** OrderIn */
         OrderIn: {
             /** @default pickup */
@@ -1235,6 +1511,11 @@ export interface components {
             /** Id */
             id: number | null;
             /**
+             * Kept
+             * @default false
+             */
+            kept: boolean;
+            /**
              * Kind
              * @enum {string}
              */
@@ -1281,7 +1562,7 @@ export interface components {
         /** QCIn */
         QCIn: {
             /** Category */
-            category?: ("Bags" | "Home" | "Accessories") | null;
+            category?: ("Bags" | "Home" | "Accessories" | "Clothing") | null;
             /** Checklist */
             checklist: {
                 [key: string]: boolean;
@@ -1399,6 +1680,49 @@ export interface components {
          * @enum {string}
          */
         Role: "member" | "lab";
+        /**
+         * RouteAAnswers
+         * @description The four Route A questions (tech design, Intake). Values are rulebook keys.
+         */
+        RouteAAnswers: {
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "home" | "bag_accessory" | "wear_again" | "surprise";
+            /**
+             * Skill
+             * @enum {string}
+             */
+            skill: "first_time" | "some" | "confident";
+            /**
+             * Time
+             * @enum {string}
+             */
+            time: "under_1h" | "afternoon" | "weekend";
+            /** Tools */
+            tools: ("scissors" | "needle_thread" | "sewing_machine" | "iron" | "fabric_glue" | "safety_pins")[];
+        };
+        /** RouteAAnswersOut */
+        RouteAAnswersOut: {
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "home" | "bag_accessory" | "wear_again" | "surprise";
+            /**
+             * Skill
+             * @enum {string}
+             */
+            skill: "first_time" | "some" | "confident";
+            /**
+             * Time
+             * @enum {string}
+             */
+            time: "under_1h" | "afternoon" | "weekend";
+            /** Tools */
+            tools: string[];
+        };
         /** SaleRow */
         SaleRow: {
             /** Fee Cents */
@@ -1726,6 +2050,41 @@ export interface operations {
             };
         };
     };
+    garment_guide_options_api_garments__garment_id__guide_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                garment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteAAnswers"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -1768,6 +2127,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemCreateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_api_items__item_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    item_guide_api_items__item_id__guide_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    result_photo_api_items__item_id__result_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_result_photo_api_items__item_id__result_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    step_done_api_items__item_id__steps__step_no__done_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+                step_no: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    step_undo_api_items__item_id__steps__step_no__done_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+                step_no: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideStateOut"];
                 };
             };
             /** @description Validation Error */
@@ -2419,7 +2943,7 @@ export interface operations {
         parameters: {
             query?: {
                 made_by?: ("lab" | "makers") | null;
-                category?: ("Bags" | "Home" | "Accessories") | null;
+                category?: ("Bags" | "Home" | "Accessories" | "Clothing") | null;
             };
             header?: never;
             path?: never;
@@ -2627,6 +3151,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayoutOut"];
+                };
+            };
+        };
+    };
+    my_route_a_answers_api_me_route_a_answers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteAAnswersOut"] | null;
                 };
             };
         };

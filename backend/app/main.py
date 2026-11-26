@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import create_db
-from app.routers import auth, challenges, files, garments, items, lab, listings, me, orders
+from app.routers import auth, challenges, files, garments, guide, items, lab, listings, me, orders
+from app.rulebook import get_rulebook
 from app.services.storage import StorageError, get_store
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(message)s")
@@ -20,6 +21,8 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    rb = get_rulebook()  # a broken rulebook file stops startup with the file and key
+    log.info("Rulebook %s: %d projects, %d step tags", rb.version, len(rb.projects), len(rb.tags))
     create_db()
     try:
         get_store().ensure_ready()
@@ -46,5 +49,5 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for r in (auth, me, garments, items, challenges, listings, orders, lab, files):
+for r in (auth, me, garments, guide, items, challenges, listings, orders, lab, files):
     app.include_router(r.router)

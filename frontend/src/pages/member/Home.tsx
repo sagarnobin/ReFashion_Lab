@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useStartRouteA } from '../../api/guideHooks'
 import { useBoard, useGiveToLab, useListings, useMyItems } from '../../api/hooks'
 import type { ProfileEntry } from '../../api/types'
 import { ChipGroup } from '../../components/Chip'
@@ -7,13 +8,20 @@ import { Skeleton } from '../../components/Skeleton'
 import { StatusChip } from '../../components/StatusChip'
 import { Swatch } from '../../components/Swatch'
 import { SHARE } from '../../config/station'
+import { isGuided } from '../../lib/guideText'
 import { eurShort } from '../../lib/money'
 import { resizePhoto } from '../../lib/resizePhoto'
-import { useGarmentDraft } from '../../state/garmentDraft'
+import { asksWhere, useGarmentDraft, type GarmentIntake } from '../../state/garmentDraft'
 import styles from './Home.module.css'
 
-const TYPES = ['Jeans', 'Trousers', 'T-shirt', 'Shirt', 'Sweater', 'Jacket', 'Dress or skirt', 'Towel or bedding', 'Other'] as const
-const ISSUES = ['Hole or tear', 'Stain', 'Faded', "Doesn't fit", 'Out of style', 'Broken zip or button', 'Nothing, just unused'] as const
+// The shared intake from the tech design ("Intake: what we ask and what we keep").
+const TYPES = ['Jeans', 'Trousers', 'T-shirt', 'Shirt', 'Sweater / knit', 'Jacket', 'Dress / skirt', 'Towel, bedding or curtain', 'Other'] as const
+const FABRICS = ['Denim', 'Cotton jersey', 'Woven cotton', 'Flannel', 'Wool / knit', 'Corduroy', 'Linen', 'Synthetic', 'Not sure'] as const
+const SIZES = ['Kids', 'Adult S–M', 'Adult L–XL', 'Large flat piece'] as const
+const CONDITIONS = ['Like new', 'Worn', 'Damaged'] as const
+const ISSUES = ['Hole or tear', 'Stain', 'Faded', "Doesn't fit", 'Out of style', 'Broken zip or button', 'Pilled or stretched', 'Nothing, just unused'] as const
+const WHERE = ['Knees / lower legs', 'Seat', 'Sleeves / elbows', 'Collar', 'Body', 'Hem'] as const
+const DAMAGE_SIZES = ['Small (coin)', 'Medium (palm)', 'Large or torn apart'] as const
 
 type Type = (typeof TYPES)[number]
 type Issue = (typeof ISSUES)[number]
@@ -23,13 +31,15 @@ function subtitle(e: ProfileEntry): string {
     return e.route === 'challenge'
       ? `Posted as a challenge, code DROP ${e.code}`
       : `Handed to the Lab, code DROP ${e.code}`
+  if (e.kept) return 'Kept by you'
   if (e.status === 'making' && e.guide_step && e.guide_steps)
     return `Making it yourself, step ${e.guide_step} of ${e.guide_steps}`
   return e.route_text.replace(' · ', ', ')
 }
 
 function GarmentRow({ entry }: { entry: ProfileEntry }) {
-  const to = entry.kind === 'drop_off' ? `/drop-off/${entry.code}` : `/profile?item=${entry.id}`
+  const to =
+    entry.kind === 'drop_off' ? `/drop-off/${entry.code}` : isGuided(entry) ? `/guide/${entry.id}` : `/profile?item=${entry.id}`
   return (
     <Link to={to} className={styles.row}>
       <Swatch swatch={entry.swatch} photoUrl={entry.photo_url} className={styles.rowSwatch} />
@@ -37,7 +47,7 @@ function GarmentRow({ entry }: { entry: ProfileEntry }) {
         <strong>{entry.title}</strong>
         <span>{subtitle(entry)}</span>
       </span>
-      <StatusChip status={entry.status} />
+      <StatusChip status={entry.kept ? 'kept' : entry.status} />
     </Link>
   )
 }
@@ -48,8 +58,14 @@ export function Home() {
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [type, setType] = useState<Type>('Jeans')
+  const [fabric, setFabric] = useState<string>('Denim')
+  const [size, setSize] = useState<string>('Adult L–XL')
+  const [condition, setCondition] = useState<string>('Damaged')
   const [issues, setIssues] = useState<Issue[]>(['Hole or tear'])
+  const [where, setWhere] = useState<string[]>(['Knees / lower legs'])
+  const [damageSize, setDamageSize] = useState<string>('Large or torn apart')
   const [note, setNote] = useState('')
+  const intake: GarmentIntake = { type, fabric, size, condition, issues, where, damageSize, note }
   const location = useLocation()
   const [needPhoto, setNeedPhoto] = useState(() => Boolean((location.state as { needPhoto?: boolean } | null)?.needPhoto))
   const fileRef = useRef<HTMLInputElement>(null)
@@ -59,6 +75,7 @@ export function Home() {
   const board = useBoard()
   const listings = useListings()
   const giveToLab = useGiveToLab()
+  const routeA = useStartRouteA()
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview)
@@ -88,11 +105,17 @@ export function Home() {
     return null
   }
 
+  function startRouteA() {
+    const p = requirePhoto()
+    if (!p) return
+    routeA.mutate({ photo: p, ...intake }, { onSuccess: (g) => navigate(`/scan/${g.id}`) })
+  }
+
   function routeB() {
     const p = requirePhoto()
     if (!p) return
     giveToLab.mutate(
-      { photo: p, type, issues, note },
+      { photo: p, ...intake },
       { onSuccess: (res) => navigate(`/drop-off/${res.drop_off.code}`) },
     )
   }
@@ -101,7 +124,7 @@ export function Home() {
     const p = requirePhoto()
     if (!p) return
     // Upload happens when the post is sent, so an abandoned post leaves no garment behind.
-    setDraft({ photo: p, previewUrl: URL.createObjectURL(p), type, issues, note })
+    setDraft({ photo: p, previewUrl: URL.createObjectURL(p), ...intake })
     navigate('/challenge/new')
   }
 
@@ -167,6 +190,22 @@ export function Home() {
           )}
 
           <div className={styles.block}>
+            <span className={styles.label}>Main fabric</span>
+            <ChipGroup label="Main fabric" options={FABRICS} value={fabric} onChange={(v) => setFabric(v as string)} />
+          </div>
+
+          <div className={styles.pair}>
+            <div className={styles.block}>
+              <span className={styles.label}>Size</span>
+              <ChipGroup label="Size" options={SIZES} value={size} onChange={(v) => setSize(v as string)} />
+            </div>
+            <div className={styles.block}>
+              <span className={styles.label}>Condition</span>
+              <ChipGroup label="Condition" options={CONDITIONS} value={condition} onChange={(v) => setCondition(v as string)} />
+            </div>
+          </div>
+
+          <div className={styles.block}>
             <span className={styles.label}>
               What's wrong with it? <span className={styles.optional}>Pick any</span>
             </span>
@@ -178,6 +217,14 @@ export function Home() {
               onChange={(v) => setIssues(v as Issue[])}
             />
           </div>
+
+          {asksWhere(issues) && (
+            <fieldset className={styles.where}>
+              <legend className={styles.label}>Where, and how big?</legend>
+              <ChipGroup label="Where" options={WHERE} value={where} multiple onChange={(v) => setWhere(v as string[])} />
+              <ChipGroup label="How big" options={DAMAGE_SIZES} value={damageSize} onChange={(v) => setDamageSize(v as string)} />
+            </fieldset>
+          )}
 
           <label className={styles.noteLabel}>
             <span>
@@ -212,7 +259,15 @@ export function Home() {
               The station scans your garment and suggests projects. Follow guided steps with pictures, then send it to
               the Lab to sell or keep it.
             </p>
-            <span className={styles.soon}>Guided steps coming soon</span>
+            <button
+              type="button"
+              className={`${styles.cta} ${styles.ctaA}`}
+              onClick={startRouteA}
+              disabled={routeA.isPending}
+              aria-busy={routeA.isPending || undefined}
+            >
+              {routeA.isPending ? 'Uploading…' : 'Scan and get steps'}
+            </button>
           </article>
 
           <article className={`${styles.route} ${styles.routePaper}`}>

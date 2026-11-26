@@ -79,5 +79,6 @@ class PayoutStatus(StrEnum):
 
 
 class GuideLabel(StrEnum):
-    lab_verified = "lab_verified"
-    ai_draft = "ai_draft"
+    lab_verified = "lab_verified"  # rulebook template steps
+    lab_tailored = "lab_tailored"  # a rulebook project, adapted by the model
+    ai_suggestion = "ai_suggestion"  # a custom idea (project_id "custom")

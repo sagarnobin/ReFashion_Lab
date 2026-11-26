@@ -11,6 +11,7 @@ from app.schemas import ItemCreateIn, ItemCreateOut, ProfileEntry
 from app.services import projects
 from app.services.ids import new_drop_off_code, next_challenge_id, with_retry
 from app.services.lifecycle import DROP_OFF_VALID_DAYS, conflict, submit_item, unprocessable
+from app.services.guides import start_guide
 from app.views import drop_off_out, profile_entry
 
 router = APIRouter(prefix="/api/items", tags=["items"])
@@ -18,10 +19,8 @@ router = APIRouter(prefix="/api/items", tags=["items"])
 
 @router.post("", response_model=ItemCreateOut, status_code=status.HTTP_201_CREATED, dependencies=[NoPrice])
 def create_item(body: ItemCreateIn, user: MemberUser, session: SessionDep) -> ItemCreateOut:
-    """Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code.
-    Route A (make it yourself) arrives with the guided steps in M2."""
-    if body.route == ItemRoute.diy:
-        raise unprocessable("Route A arrives with the guided steps (M2)")
+    """Route A (make it yourself): the chosen guide option becomes the item's frozen guide.
+    Route B (hand it to the Lab) or Route C (post a challenge): both give a drop-off code."""
     garment = session.get(Garment, body.garment_id)
     if garment is None or garment.owner_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Garment not found")
@@ -29,6 +28,9 @@ def create_item(body: ItemCreateIn, user: MemberUser, session: SessionDep) -> It
         select(Item).where(Item.garment_id == garment.id)
     ).first():
         raise conflict("This garment already has a route")
+
+    if body.route == ItemRoute.diy:
+        return ItemCreateOut(item_id=start_guide(session, user, garment, body.scan_id, body.option_index))
 
     draft = None
     if body.route == ItemRoute.challenge:

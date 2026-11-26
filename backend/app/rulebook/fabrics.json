@@ -1,0 +1,86 @@
+{
+  "version": "v1",
+  "fabrics": [
+    {
+      "key": "denim",
+      "label": "Denim",
+      "weight": "heavy",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Use strong thread and a thimble when hand-sewing", "Sew through two layers at a time, not four", "Cut edges fray: fold them in or stitch over them"],
+      "good_for": ["bags", "aprons", "organisers", "pencil cases", "patchwork", "visible mending"]
+    },
+    {
+      "key": "cotton_jersey",
+      "label": "Cotton jersey (T-shirt)",
+      "weight": "light",
+      "frays": false,
+      "stretch": true,
+      "tips": ["Cut edges don't fray, so they can stay raw", "Pull cut strips gently and they curl into yarn", "Pin before cutting; jersey shifts"],
+      "good_for": ["no-sew bags", "fabric yarn", "scrunchies", "appliqué shapes"]
+    },
+    {
+      "key": "woven_cotton",
+      "label": "Woven cotton (shirts, sheets)",
+      "weight": "light",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Easy to cut straight along the weave", "Fold edges twice for a clean hem", "Iron before measuring"],
+      "good_for": ["cushion covers", "produce bags", "scrunchies", "patchwork", "appliqué"]
+    },
+    {
+      "key": "flannel",
+      "label": "Flannel",
+      "weight": "medium",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Soft and forgiving for beginners", "Match the check pattern when joining pieces", "Edges fray: hem or overcast them"],
+      "good_for": ["cushion covers", "patchwork", "scrunchies", "pouches"]
+    },
+    {
+      "key": "wool_knit",
+      "label": "Wool / knit",
+      "weight": "medium",
+      "frays": false,
+      "stretch": true,
+      "tips": ["Cut knit unravels: stitch along a cut edge straight away", "Felted wool (shrunk in the wash) can be cut freely", "Don't iron hot; steam lightly instead"],
+      "good_for": ["mittens", "cushion covers", "pouches", "appliqué"]
+    },
+    {
+      "key": "corduroy",
+      "label": "Corduroy",
+      "weight": "heavy",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Keep the ribs running the same way on every piece", "Press from the back so the ribs stay raised", "Use strong thread"],
+      "good_for": ["pencil rolls", "pouches", "patchwork", "bags"]
+    },
+    {
+      "key": "linen",
+      "label": "Linen",
+      "weight": "medium",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Frays easily: hem every cut edge", "Faded linen still looks good in natural tones", "Iron while slightly damp"],
+      "good_for": ["produce bags", "cushion covers", "aprons"]
+    },
+    {
+      "key": "synthetic",
+      "label": "Synthetic (polyester, nylon)",
+      "weight": "light",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Low iron heat only; high heat melts it", "Slippery: pin closely before sewing", "Good where water resistance helps"],
+      "good_for": ["pouches", "produce bags", "bag linings"]
+    },
+    {
+      "key": "unknown",
+      "label": "Not sure",
+      "weight": "medium",
+      "frays": true,
+      "stretch": false,
+      "tips": ["Treat it as fraying: fold or stitch over cut edges", "Test the iron on a hidden spot at low heat first"],
+      "good_for": ["patchwork", "scrunchies", "pouches"]
+    }
+  ]
+}

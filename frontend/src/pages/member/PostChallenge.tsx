@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { useGarment } from '../../api/guideHooks'
 import { usePostChallenge, type ChallengePost } from '../../api/hooks'
 import type { DropOffOut } from '../../api/types'
 import { ChipGroup, Tag } from '../../components/Chip'
+import { Skeleton } from '../../components/Skeleton'
 import { Swatch, type SwatchName } from '../../components/Swatch'
 import { SHARE } from '../../config/station'
 import { useGarmentDraft } from '../../state/garmentDraft'
@@ -17,9 +19,9 @@ const SWATCH_BY_TYPE: Record<string, SwatchName> = {
   Jacket: 'denim',
   Shirt: 'plaid',
   'T-shirt': 'knit',
-  Sweater: 'knit',
+  'Sweater / knit': 'knit',
   Trousers: 'cord',
-  'Towel or bedding': 'linen',
+  'Towel, bedding or curtain': 'linen',
 }
 
 function suggestedTitle(type: string): string {
@@ -27,16 +29,35 @@ function suggestedTitle(type: string): string {
   return `${what} into cushion covers`
 }
 
-/** Route C (PostChallenge.dc.html). The garment is uploaded only when the post is sent. */
+/** Route C (PostChallenge.dc.html). From Home the garment is uploaded only when the post is sent;
+ * from a Route A "no guide yet" (?garment=RF-…) the garment is already uploaded. */
 export function PostChallenge() {
-  const draft = useGarmentDraft((s) => s.draft)
+  const [params] = useSearchParams()
+  const garmentId = params.get('garment')
+  return garmentId ? <ForUploaded garmentId={garmentId} /> : <PostForm />
+}
+
+function ForUploaded({ garmentId }: { garmentId: string }) {
+  const garment = useGarment(garmentId)
+  if (garment.isPending) return <main className={styles.page}><Skeleton lines={4} label="Loading your garment" /></main>
+  if (!garment.data) return <Navigate to="/" replace />
+  const g = garment.data
+  return <PostForm uploaded={{ id: g.id, type: g.type, note: g.description, photoUrl: g.photo_url }} />
+}
+
+type Uploaded = { id: string; type: string; note: string; photoUrl: string | null }
+
+function PostForm({ uploaded }: { uploaded?: Uploaded }) {
+  const stored = useGarmentDraft((s) => s.draft)
+  const draft = uploaded ? null : stored
+  const source = uploaded ?? (draft ? { type: draft.type, note: draft.note, photoUrl: draft.previewUrl } : null)
   const clearDraft = useGarmentDraft((s) => s.clear)
   const post = usePostChallenge()
-  const [title, setTitle] = useState(() => (draft ? suggestedTitle(draft.type) : ''))
+  const [title, setTitle] = useState(() => (source ? suggestedTitle(source.type) : ''))
   const [project, setProject] = useState<string>(PROJECTS[0])
   const [level, setLevel] = useState<ChallengePost['level']>('Medium')
   const [tools, setTools] = useState<string[]>(['Sewing machine'])
-  const [notes, setNotes] = useState(() => draft?.note ?? '')
+  const [notes, setNotes] = useState(() => source?.note ?? '')
   const [titleError, setTitleError] = useState<string | null>(null)
   const [posted, setPosted] = useState<DropOffOut | null>(null)
 
@@ -45,7 +66,7 @@ export function PostChallenge() {
   }, [posted, clearDraft])
 
   // Opened without a garment (e.g. a reload): back to Home, which asks for the photo.
-  if (!draft && !posted) return <Navigate to="/" replace state={{ needPhoto: true }} />
+  if (!source && !posted) return <Navigate to="/" replace state={{ needPhoto: true }} />
 
   if (posted) {
     const kind = posted.garment_type.toLowerCase()
@@ -78,13 +99,13 @@ export function PostChallenge() {
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (!draft) return
+    if (!source) return
     if (!title.trim()) {
       setTitleError('Give the challenge a title')
       return
     }
     post.mutate(
-      { draft, post: { title: title.trim(), project, level, tools, notes: notes.trim() } },
+      { draft: draft ?? undefined, garmentId: uploaded?.id, post: { title: title.trim(), project, level, tools, notes: notes.trim() } },
       {
         // The draft is cleared by the effect below, after "posted" is on screen: clearing it here would
         // re-render first without a draft and bounce back to Home.
@@ -173,8 +194,8 @@ export function PostChallenge() {
           <article className={styles.card}>
             <div className={styles.cardTop}>
               <Swatch
-                swatch={SWATCH_BY_TYPE[draft!.type] ?? 'patch'}
-                photoUrl={draft!.previewUrl}
+                swatch={SWATCH_BY_TYPE[source!.type] ?? 'patch'}
+                photoUrl={source!.photoUrl}
                 className={styles.cardSwatch}
               />
               <div className={styles.cardHead}>

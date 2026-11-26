@@ -9,6 +9,8 @@ import { Home } from '../pages/member/Home'
 import { Market } from '../pages/member/Market'
 import { PostChallenge } from '../pages/member/PostChallenge'
 import { Profile } from '../pages/member/Profile'
+import { Scan } from '../pages/member/Scan'
+import { Guide } from '../pages/member/Guide'
 import { LabChallenges } from '../pages/lab/LabChallenges'
 import { LabMarket } from '../pages/lab/LabMarket'
 import { Overview } from '../pages/lab/Overview'
@@ -55,6 +57,8 @@ export function AppRoutes() {
         <Route path="profile" element={<Profile />} />
         <Route path="drop-off/:code" element={<DropOff />} />
         <Route path="challenge/new" element={<PostChallenge />} />
+        <Route path="scan/:garmentId" element={<Scan />} />
+        <Route path="guide/:itemId" element={<Guide />} />
       </Route>
 
       <Route path="lab" element={<Layout role="lab" />}>

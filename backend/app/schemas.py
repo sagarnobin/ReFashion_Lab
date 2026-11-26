@@ -74,6 +74,7 @@ class ProfileEntry(BaseModel):
     feedback: str | None = None
     guide_step: int | None = None
     guide_steps: int | None = None
+    kept: bool = False  # Route A: the member finished and kept the piece
     listing_id: int | None = None
     price_cents: int | None = None
     photo_url: str | None = None
@@ -89,6 +90,8 @@ class GarmentOut(BaseModel):
     size: str | None
     issues: list[str]
     where: list[str]
+    condition: str | None = None
+    damage_size: str | None = None
     description: str
     photo_url: str | None
     closeup_url: str | None
@@ -237,10 +240,14 @@ class ItemCreateIn(BaseModel):
     level: Literal["Easy", "Medium", "Advanced"] | None = None
     tools: list[str] = Field(default_factory=list, max_length=6)
     notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""
+    # Route A: which option of which guide request (the server takes the option from its own log)
+    scan_id: int | None = None
+    option_index: int | None = Field(None, ge=0, le=2)
 
 
 class ItemCreateOut(BaseModel):
-    drop_off: DropOffOut
+    drop_off: DropOffOut | None = None  # Routes B and C
+    item_id: int | None = None  # Route A: the new item with its frozen guide
 
 
 class OrderIn(BaseModel):
@@ -255,7 +262,7 @@ class QCIn(BaseModel):
     feedback: Annotated[str, StringConstraints(max_length=600)] = ""
     # Only the Lab sets prices: required to approve (the QC screen pre-fills the project's suggestion).
     price_cents: int | None = Field(None, ge=100, le=100_000)
-    category: Literal["Bags", "Home", "Accessories"] | None = None
+    category: Literal["Bags", "Home", "Accessories", "Clothing"] | None = None
 
     @model_validator(mode="after")
     def price_needed_to_approve(self) -> "QCIn":
@@ -310,7 +317,7 @@ class ListingPatchIn(BaseModel):
 class LabListingIn(BaseModel):
     garment_id: str
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-    category: Literal["Bags", "Home", "Accessories"]
+    category: Literal["Bags", "Home", "Accessories", "Clothing"]
     price_cents: int = Field(ge=100, le=100_000)
     project_id: str | None = None
 
@@ -334,6 +341,85 @@ class OverviewOut(BaseModel):
     garments_received: int
     pipeline: dict[str, int]
     products: list[ProductRow]
+
+
+# ---- Route A guide
+
+
+class GuideStepOut(BaseModel):
+    no: int
+    tag: str
+    variant: str | None
+    picture: str  # "tag" or "tag-variant"; the frontend draws the matching illustration
+    picture_alt: str = ""  # the picture's description from tags.json
+    title: str
+    text: str
+    done_when: str
+    safety: str  # from the rulebook, never written by the model
+    tools: list[str] = []  # the tag's tools from the rulebook
+    note: str | None = None  # rulebook note for this garment ("For your jeans: …")
+
+
+class GuideOptionOut(BaseModel):
+    project_id: str
+    title: str
+    why: str
+    level: Literal["beginner", "intermediate", "confident"]
+    minutes: int
+    tools: list[str]
+    label: Literal["lab_verified", "lab_tailored", "ai_suggestion"]
+    label_text: str
+    category: str | None
+    steps: list[GuideStepOut]
+
+
+class NoMatchOut(BaseModel):
+    message: str
+    offer_routes: list[str]
+
+
+class GuideOptionsOut(BaseModel):
+    scan_id: int
+    source: Literal["model", "cache", "rulebook", "none"]
+    model: str | None
+    latency_ms: int
+    approach: str
+    approach_label: str
+    reason: str
+    summary: str
+    fabric_notes: str
+    profile: dict[str, Any]
+    rulebook_version: str
+    options: list[GuideOptionOut]
+    no_match: NoMatchOut | None = None
+
+
+class RouteAAnswersOut(BaseModel):
+    goal: Literal["home", "bag_accessory", "wear_again", "surprise"]
+    tools: list[str]
+    skill: Literal["first_time", "some", "confident"]
+    time: Literal["under_1h", "afternoon", "weekend"]
+
+
+class GuideStateOut(BaseModel):
+    item_id: int
+    garment_id: str
+    title: str
+    label: Literal["lab_verified", "lab_tailored", "ai_suggestion"]
+    label_text: str
+    rulebook_version: str
+    status: ItemStatus
+    steps: list[GuideStepOut]
+    done: list[int]
+    current: int  # first step not done (1-based), or len(steps) + 1 when all are done
+    finished: bool
+    kept: bool
+    result_photo_url: str | None
+
+
+class FinishIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    choice: Literal["sell", "keep"]
 
 
 class QCStatsOut(BaseModel):

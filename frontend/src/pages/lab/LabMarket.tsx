@@ -16,7 +16,7 @@ import { relative } from '../../lib/relative'
 import lab from './lab.module.css'
 import styles from './LabMarket.module.css'
 
-const CATEGORIES = ['Bags', 'Home', 'Accessories'] as const
+const CATEGORIES = ['Bags', 'Home', 'Accessories', 'Clothing'] as const
 type Category = (typeof CATEGORIES)[number]
 
 function AddProductForm({ onDone }: { onDone: () => void }) {
