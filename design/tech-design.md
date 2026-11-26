@@ -291,17 +291,17 @@ The v2 mockup files in `design/mockups-v2/` are the visual reference: Claude Cod
 
 ## Free-tier deployment
 
-**Decision: everything on Render's free plan plus Supabase, defined in one `render.yaml`; the booth laptop runs the same app locally as the primary demo.** Cost: €0.
+**Decision: everything on Render's free plan plus Supabase, defined in one `render.yaml`; the API ships as a Docker image (`backend/Dockerfile`), so it can move to any container host unchanged; the booth laptop runs the same images with `docker compose` as the primary demo.** Cost: €0. The cloud and the laptop share one Supabase project.
 
 | Part | Where | Free-tier catch | Our mitigation |
 | --- | --- | --- | --- |
 | Frontend (built SPA) | Render Static Site | None that matters: static sites stay on | Set `VITE_API_URL` at build time |
-| API (FastAPI) | Render free web service | Sleeps after 15 min without traffic; waking takes up to a minute ([Render free](https://render.com/docs/free)) | Open `/api/health` 2 min before each booth slot; "Waking the station…" screen; optional pinger only during event hours |
+| API (FastAPI) | Render free web service (Docker, 512 MB, 0.1 CPU) | Sleeps after 15 min without traffic; waking takes up to a minute ([Render free](https://render.com/docs/free)) | Open `/api/health` 2 min before each booth slot; "Waking the station…" screen; optional pinger only during event hours |
 | Files on the API | Render disk | Disk is wiped on redeploy, restart or spin-down | Photos go to Supabase Storage, nothing on disk |
 | Database | Supabase free (Postgres + Storage) | IPv6-only direct string; pauses after a week of low activity | Session pooler string; open the dashboard the day before the demo |
 | AI | Gemini free key, Groq free key | Low per-minute limits | Cache + fallback chain (AI section) |
 
-**At the booth:** run `docker compose up` (or `make dev`) on the laptop with SQLite and the pre-warmed AI cache, so the demo works with no Wi-Fi. The cloud URL goes on a QR code at the station for judges and visitors to try on their phones. Secrets live in Render env vars and a local `.env` that is never committed.
+**At the booth:** run `docker compose up -d` on the laptop (API on SQLite with a local photo folder, web on nginx at http://localhost:8080; Supabase and AI keys are blanked, so the guide uses the rulebook-only fallback), so the demo works with no Wi-Fi. The cloud URL goes on a QR code at the station for judges and visitors to try on their phones. Secrets live in Render env vars and a local `.env` that is never committed.
 
 ## Repo layout and Claude Code setup
 
@@ -311,9 +311,8 @@ One Git monorepo so Claude Code sees front, back and design reference together.
 refashion-lab/
   CLAUDE.md               # project rules Claude Code reads every session
   README.md               # run, seed, reset, deploy
-  render.yaml             # Render blueprint: static site + API
-  docker-compose.yml      # local / booth: api + web, SQLite
-  Makefile                # make dev | seed | test | build
+  render.yaml             # Render blueprint: static site + Docker API
+  docker-compose.yml      # booth / offline: api + web (nginx), SQLite
   .env.example            # GEMINI_API_KEY, GROQ_API_KEY, DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_KEY, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
   .claude/
     settings.json         # allowed commands (pytest, npm, uvicorn)
@@ -390,4 +389,4 @@ The AI scan and the cross-screen state go in early, so whatever slips is polish 
 - [x] AI: text-only guide from answers + rulebook, one model call, validated, step pictures by tag (26 Nov)
 - [ ] Rulebook v1 drafted 26 Nov (claude/rulebook/) — review contents and step pictures with the designer
 - [ ] Which 4–5 real garments we bring to the booth (pre-scanned into the cache)
-- [ ] Real logo file (`assets/logo.png`) to replace the stand-in mark
+- [x] Real logo file (`design/brand/refashion-lab-logo.jpg`, cropped to `frontend/public/logo.png`) replaces the stand-in mark

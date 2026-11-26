@@ -101,3 +101,40 @@ It prints only the database host, never credentials. Against Supabase it refuses
 Seeded accounts: the Lab admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and five members (`noora@example.com`, `elias@example.com`, `aino@example.com`, `ville@example.com`, `mari@example.com`) with `SEED_MEMBER_PASSWORD`.
 
 In the app, Lab staff can reset the demo with `POST /api/lab/reset`. It restores the same data and ends every open session.
+
+## Booth run with Docker (offline)
+
+Runs the API on SQLite with a local photo folder, and the web app behind nginx on http://localhost:8080. It never touches the cloud: `docker-compose.yml` blanks the Supabase and AI settings, so Route A uses the rulebook-only fallback. Needs Docker Desktop and the repo-root `.env` (for `JWT_SECRET`, `ADMIN_*`, `SEED_MEMBER_PASSWORD`).
+
+Build and load the demo data (first time, or to start fresh):
+
+```powershell
+docker compose build
+```
+
+```powershell
+docker compose run --rm api python -m app.seed
+```
+
+Start, then open http://localhost:8080:
+
+```powershell
+docker compose up -d
+```
+
+Stop (the data stays in the `booth-data` volume; `docker compose down -v` deletes it):
+
+```powershell
+docker compose down
+```
+
+## Deploy (Render free + Supabase)
+
+`render.yaml` is a Render Blueprint: the API as a free Docker web service (`backend/Dockerfile`) and the web app as a free static site. The cloud shares the Supabase project in `.env`, so a reset or reseed anywhere resets both.
+
+1. Push `main` to GitHub.
+2. In Render: **New → Blueprint**, pick the repo. Render asks for each secret marked `sync: false`. Paste them from your `.env`: `DATABASE_URL`, `SUPABASE_SERVICE_KEY`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SEED_MEMBER_PASSWORD`, `GEMINI_API_KEY`, `GROQ_API_KEY`.
+3. When both services have URLs, set `CORS_ORIGINS` on `refashion-lab-api` to the web URL (e.g. `https://refashion-lab-web.onrender.com`), and `VITE_API_URL` on `refashion-lab-web` to the API URL (e.g. `https://refashion-lab-api.onrender.com`). Redeploy the web site, because `VITE_API_URL` is read at build time.
+4. Check `https://<api>/api/health`, then open the web URL.
+
+The free API sleeps after 15 minutes without traffic and takes about a minute to wake; the app shows "Waking the station…" meanwhile. Open `/api/health` a few minutes before a demo. No cloud seeding is needed: seed Supabase from the laptop as above.

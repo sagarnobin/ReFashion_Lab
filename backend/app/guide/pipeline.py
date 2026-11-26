@@ -130,7 +130,8 @@ def guide_options(
     if prep.shortlist:
         best = prep.shortlist[0]
         result = _base(rb, prep) | {
-            "summary": f"{prep.reason} Lab-verified steps from the rulebook.",
+            # The approach line already shows prep.reason; say what this answer is instead.
+            "summary": f"Best match in the rulebook: {best.project.title}. Lab-verified steps, not tailored by AI.",
             "options": [template_option(rb, prep, best)],
         }
         return _log(session, garment, profile, h, RULEBOOK, None, started, result)

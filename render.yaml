@@ -1,0 +1,55 @@
+# Render Blueprint (free plan): the API as a Docker web service, the SPA as a static site.
+# Secrets are `sync: false`: Render asks for them once in the dashboard; they are never in Git.
+# After the first deploy, set VITE_API_URL (web) and CORS_ORIGINS (api) to each other's URLs and redeploy.
+services:
+  - type: web
+    name: refashion-lab-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL          # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_MEMBER_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GUIDE_MODELS
+        value: gemini:gemini-3.5-flash-lite,groq:openai/gpt-oss-120b
+      - key: CORS_ORIGINS          # e.g. https://refashion-lab-web.onrender.com
+        sync: false
+
+  - type: web
+    name: refashion-lab-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL          # e.g. https://refashion-lab-api.onrender.com
+        sync: false

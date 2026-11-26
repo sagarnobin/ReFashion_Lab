@@ -20,7 +20,7 @@ If they disagree, stop and ask the user. Do not guess.
 - Backend: Python 3.11+, FastAPI, SQLModel, Pydantic v2, bcrypt + JWT auth.
 - Database: Postgres on Supabase (photos in Supabase Storage). SQLite for local/offline. Same models for both (generic JSON columns).
 - AI (Route A guide, text-only): one model call along `GUIDE_MODELS` (Gemini Flash Lite → Gemma → Groq) → cache → rulebook-only fallback. The photo is never sent to a model. The rulebook decides; the LLM only writes the words; the backend validates the answer and adds pictures and safety lines.
-- Hosting: Render free (static site + web service). Local dev servers (commands below) are the primary booth demo.
+- Hosting: Render free (`render.yaml`: static site + Docker web service from `backend/Dockerfile`), sharing the Supabase project with local dev. Booth/offline: `docker-compose.yml` (SQLite, rulebook-only guide).
 
 ## Roles and security (must hold everywhere)
 - Two roles: `member` (sign-up allowed) and `lab` (one seeded admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; no staff sign-up).
@@ -56,4 +56,6 @@ Run from the repo root in PowerShell. Backend uses Poetry; its venv lives in `ba
 - Seed / reset: `cd backend; poetry run python -m app.seed` (creates tables, wipes and reseeds; refuses a remote DB while JWT_SECRET / ADMIN_PASSWORD / SEED_MEMBER_PASSWORD are missing or default). In the app: `POST /api/lab/reset` (Lab only).
 - Tests always run on a temporary SQLite file (`tests/conftest.py`), never on Supabase.
 - Config: both apps read the repo-root `.env` (copy from `.env.example`).
+- Booth (Docker, offline, http://localhost:8080): `docker compose build`, `docker compose run --rm api python -m app.seed`, `docker compose up -d`, `docker compose down` (add `-v` to wipe its data).
+- Deploy: push `main`; Render builds from `render.yaml`. Secrets are entered in the Render dashboard (`sync: false`), never in Git. `VITE_API_URL` is baked in at build time.
 - Rulebook: `backend/app/rulebook/*.json` + `prompt.md` (owned with the designer). It is validated and loaded at startup, so a bad edit stops the backend and `pytest` with the file and key; restart the backend after editing (uvicorn `--reload` does this for you). Bump `version` in every file together.
