@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../../routes/AppRoutes'
-import { useSession } from '../../state/session'
 import { useToasts } from '../../state/toasts'
 import { DROPS, OVERVIEW } from '../../test/labFixtures'
 import { ADMIN, mockFetch, renderAt, signedInAs } from '../../test/helpers'
@@ -95,26 +94,11 @@ describe('Lab overview', () => {
     await waitFor(() => expect(toasts()).toContain('€15.00 paid to Aino L. (simulated)'))
   })
 
-  it('reset asks first, then signs everyone out', async () => {
-    let resets = 0
-    base({
-      'POST /api/lab/reset': () => {
-        resets++
-        return { body: { counts: {}, session_cleared: true } }
-      },
-      'GET /api/health': { body: { status: 'ok' } },
-    })
+  it('has no reset control (POST /api/lab/reset stays API-only)', async () => {
+    base()
     signedInAs(ADMIN)
     renderAt(<AppRoutes />, '/lab')
-    const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Reset demo data' }))
-    expect(screen.getByText('This clears uploads, claims, checks and sales made since the last reset.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Keep data' }))
-    expect(resets).toBe(0)
-    await user.click(screen.getByRole('button', { name: 'Reset demo data' }))
-    await user.click(screen.getByRole('button', { name: 'Yes, reset' }))
-    await waitFor(() => expect(useSession.getState()).toMatchObject({ status: 'signed_out', reason: 'reset' }))
-    expect(resets).toBe(1)
-    expect(await screen.findByText(/The demo was reset, so everyone was signed out\./)).toBeInTheDocument()
+    expect(await screen.findByText('Received')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /reset/i })).not.toBeInTheDocument()
   })
 })

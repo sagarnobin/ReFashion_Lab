@@ -135,7 +135,7 @@ export function SignIn({ mode }: { mode: Mode }) {
 
           {reason && (reason === 'expired' || reason === 'reset') && (
             <p className={styles.notice} role="status">
-              {reason === 'reset' ? 'The demo was reset, so everyone was signed out.' : 'Your session ended.'} Sign in
+              {reason === 'reset' ? 'The data was reset, so everyone was signed out.' : 'Your session ended.'} Sign in
               again.
             </p>
           )}

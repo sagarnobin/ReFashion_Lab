@@ -8,7 +8,6 @@ import {
   usePayoutRequests,
   usePayPayout,
   useReceive,
-  useResetDemo,
 } from '../../api/labHooks'
 import type { DropOffOut } from '../../api/types'
 import { ChipGroup } from '../../components/Chip'
@@ -232,37 +231,6 @@ function Payouts() {
   )
 }
 
-function DemoTools() {
-  const reset = useResetDemo()
-  const [asking, setAsking] = useState(false)
-  return (
-    <section aria-labelledby="demo-h" className={styles.demo}>
-      <h2 id="demo-h" className={styles.demoTitle}>
-        DEMO TOOLS · STAFF ONLY
-      </h2>
-      <span className={styles.demoText} role={asking ? 'alert' : undefined}>
-        {asking
-          ? 'This clears uploads, claims, checks and sales made since the last reset.'
-          : 'Put everything back to the starting data between jury visits.'}
-      </span>
-      {asking && (
-        <button type="button" className={`${lab.btn} ${lab.btnOutline}`} onClick={() => setAsking(false)}>
-          Keep data
-        </button>
-      )}
-      <button
-        type="button"
-        className={`${lab.btn} ${lab.btnInk}`}
-        onClick={() => (asking ? reset.mutate() : setAsking(true))}
-        disabled={reset.isPending}
-        aria-busy={reset.isPending || undefined}
-      >
-        {reset.isPending ? 'Resetting…' : asking ? 'Yes, reset' : 'Reset demo data'}
-      </button>
-    </section>
-  )
-}
-
 /** Lab overview (LabOverview.dc.html). */
 export function Overview() {
   const [period, setPeriod] = useState<Period>('week')
@@ -410,7 +378,6 @@ export function Overview() {
         </div>
       </div>
 
-      <DemoTools />
     </main>
   )
 }

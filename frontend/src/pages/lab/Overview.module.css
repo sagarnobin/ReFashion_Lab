@@ -284,29 +284,6 @@
   color: var(--ink-soft);
 }
 
-/* ---- demo tools */
-.demo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 16px 18px;
-  border-radius: var(--radius-lg);
-  border: 1px dashed var(--line-strong);
-}
-
-.demoTitle {
-  margin: 0;
-  font: 500 13px var(--font-mono);
-  color: var(--ink-soft);
-}
-
-.demoText {
-  flex: 1 1 280px;
-  font-size: 15px;
-  color: var(--ink-soft);
-}
-
 @media (max-width: 560px) {
   .period {
     width: 100%;

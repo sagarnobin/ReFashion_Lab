@@ -13,7 +13,6 @@ import type {
   QCOut,
   QCStatsOut,
   ReceiveOut,
-  ResetOut,
 } from './types'
 
 export type Period = 'today' | 'week' | 'all'
@@ -99,7 +98,6 @@ export const usePayPayout = () =>
   )
 
 /** The response carries session_cleared: the API client signs everyone out, including this tab. */
-export const useResetDemo = () => useMutation({ mutationFn: () => api.post<ResetOut>('/api/lab/reset') })
 
 // ---------------------------------------------------------------- quality check
 
